@@ -81,3 +81,48 @@ export function availabilityReason(input: CanBookInput): ReasonCode {
 export function canBook(input: CanBookInput): boolean {
   return availabilityReason(input) === "available";
 }
+
+// Week 12 contract (README §3.2): a start and a duration instead of a start and an end.
+// Times are minutes from midnight; the page converts HH:MM in validation.ts.
+export type AvailabilityRequest<B extends BookingInterval = BookingInterval> = {
+  start: number;
+  durationMinutes: number;
+  roomBlocked: boolean;
+  now: number;
+  bookings: readonly B[];
+};
+
+export type AvailabilityDecision<B extends BookingInterval = BookingInterval> = {
+  isAvailable: boolean;
+  reasonCode: ReasonCode;
+  start: number;
+  end: number;
+  // The first booking the request overlaps, only when reasonCode is "overlap".
+  overlapWith?: B;
+};
+
+// The rules of README §3.3, in that order. Reads the bookings and never changes them (SC5).
+export function checkAvailability<B extends BookingInterval>(
+  request: AvailabilityRequest<B>,
+): AvailabilityDecision<B> {
+  const { start, durationMinutes, roomBlocked, now, bookings } = request;
+  const end = start + durationMinutes;
+
+  // Rule 1: the duration must be a whole number. The other parts of rule 1
+  // (duration 0 or less, end after 24:00) are the "invalid-interval" rule below.
+  if (!Number.isInteger(durationMinutes)) {
+    return { isAvailable: false, reasonCode: "invalid_time", start, end };
+  }
+
+  const [first] = findRejections({ start, end, now, blocked: roomBlocked, bookings: [...bookings] });
+  if (!first) return { isAvailable: true, reasonCode: "available", start, end };
+
+  const decision: AvailabilityDecision<B> = {
+    isAvailable: false,
+    reasonCode: CODE_FOR_RULE[first.rule],
+    start,
+    end,
+  };
+  if (first.rule === "overlap") decision.overlapWith = first.booking;
+  return decision;
+}

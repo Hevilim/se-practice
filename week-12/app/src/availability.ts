@@ -1,4 +1,10 @@
-import { findRejections, MAX_DURATION, type BookingInterval, type Rejection } from "./booking";
+import {
+  findRejections,
+  MAX_DURATION,
+  type AvailabilityDecision,
+  type BookingInterval,
+  type Rejection,
+} from "./booking";
 
 export type TitledBooking = BookingInterval & { title: string };
 
@@ -40,6 +46,29 @@ function reasonFor(r: Rejection<TitledBooking>): string {
       return "This room is currently blocked and cannot be booked.";
     case "overlap":
       return `Overlaps existing booking "${r.booking.title}" (${toHHMM(r.booking.start)}–${toHHMM(r.booking.end)}).`;
+  }
+}
+
+// The sentence the student sees for a Week 12 decision (README §3.3). Wording only:
+// the decision and the reasonCode come from checkAvailability.
+export function messageFor(decision: AvailabilityDecision, roomName: string): string {
+  switch (decision.reasonCode) {
+    case "invalid_time":
+      return `Enter a valid start time and a whole-number duration from 1 to ${MAX_DURATION} minutes that ends by 24:00.`;
+    case "past_time":
+      return "Choose a start time later than the current time.";
+    case "too_long":
+      return `A booking can last at most ${MAX_DURATION} minutes.`;
+    case "room_blocked":
+      return `${roomName} is blocked and cannot be booked.`;
+    case "overlap": {
+      const b = decision.overlapWith;
+      return b
+        ? `Overlaps the existing booking ${toHHMM(b.start)}-${toHHMM(b.end)}.`
+        : "Overlaps an existing booking.";
+    }
+    case "available":
+      return `${roomName} is available ${toHHMM(decision.start)}-${toHHMM(decision.end)}.`;
   }
 }
 

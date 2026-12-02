@@ -4,127 +4,60 @@ import {
   CalendarClock,
   CheckCircle2,
   Clock,
-  DoorClosed,
   MapPin,
   Sparkles,
   XCircle,
 } from "lucide-react";
-import { evaluateBooking, toHHMM, toMinutes, type Verdict } from "./availability";
-import { availabilityReason, canBook } from "./booking";
+import { messageFor, toHHMM } from "./availability";
+import { checkAvailability, type AvailabilityDecision } from "./booking";
 import {
   explainAvailability,
   mockAdapter,
   type ExplainAdapter,
   type ExplainResult,
 } from "./explain";
+import { BOOKINGS, DEFAULT_NOW, ROOM_NAME } from "./room";
+import { parseForm, type AvailabilityForm } from "./validation";
 
 // Demo only: behaves like a provider call that fails, with no network.
 const failingAdapter: ExplainAdapter = async () => {
   throw new Error("Simulated API failure");
 };
 
-type Booking = {
-  id: string;
-  title: string;
-  start: number; // minutes from midnight
-  end: number;
-};
-
-type Room = {
-  id: string;
-  name: string;
-  building: string;
-  capacity: number;
-  blocked: boolean;
-  bookings: Booking[];
-};
-
-const SAMPLE_ROOMS: Room[] = [
-  {
-    id: "r1",
-    name: "Engineering Hall A",
-    building: "Block C · Floor 2",
-    capacity: 40,
-    blocked: false,
-    bookings: [
-      { id: "b1", title: "Algorithms Lecture", start: 540, end: 600 },
-      { id: "b2", title: "Faculty Meeting", start: 780, end: 840 },
-      { id: "b3", title: "Robotics Lab", start: 1080, end: 1140 },
-    ],
-  },
-  {
-    id: "r2",
-    name: "Innovation Lab",
-    building: "Block A · Floor 1",
-    capacity: 24,
-    blocked: true,
-    bookings: [
-      { id: "b4", title: "Maintenance", start: 600, end: 660 },
-    ],
-  },
-  {
-    id: "r3",
-    name: "Library Study Room 3",
-    building: "Library · Floor 3",
-    capacity: 12,
-    blocked: false,
-    bookings: [
-      { id: "b5", title: "Group Study", start: 660, end: 720 },
-      { id: "b6", title: "Book Club", start: 1020, end: 1080 },
-    ],
-  },
-  {
-    id: "r4",
-    name: "Auditorium B",
-    building: "Main Building · Ground",
-    capacity: 200,
-    blocked: false,
-    bookings: [
-      { id: "b7", title: "Guest Lecture", start: 600, end: 660 },
-    ],
-  },
-];
+const INPUT_CLASS =
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500";
 
 function App() {
-  const [roomId, setRoomId] = useState<string>(SAMPLE_ROOMS[0].id);
-  const [currentStr, setCurrentStr] = useState("09:00");
-  const [startStr, setStartStr] = useState("10:00");
-  const [endStr, setEndStr] = useState("11:00");
+  const [form, setForm] = useState<AvailabilityForm>({
+    start: "11:30",
+    durationMinutes: "60",
+    roomBlocked: "no",
+    now: DEFAULT_NOW,
+  });
   const [submitted, setSubmitted] = useState(false);
 
-  const room = useMemo(
-    () => SAMPLE_ROOMS.find((r) => r.id === roomId),
-    [roomId],
+  // Validation (validation.ts) -> rules (booking.ts) -> wording (availability.ts).
+  // This component only displays the result.
+  const decision = useMemo(() => checkAvailability(parseForm(form, BOOKINGS)), [form]);
+  const message = messageFor(decision, ROOM_NAME);
+
+  // Structured input for the optional explanation (Week 11). The decision fields come
+  // from the deterministic rules.
+  const explainInput = useMemo(
+    () => ({
+      roomLabel: ROOM_NAME,
+      start: form.start,
+      end: Number.isFinite(decision.end) ? toHHMM(decision.end) : "",
+      isAvailable: decision.isAvailable,
+      reasonCode: decision.reasonCode,
+    }),
+    [form.start, decision],
   );
 
-  const current = toMinutes(currentStr);
-  const start = toMinutes(startStr);
-  const end = toMinutes(endStr);
-
-  const verdict = useMemo(
-    () => evaluateBooking(room, start, end, current),
-    [room, start, end, current],
-  );
-
-  // Structured input for the optional explanation. Both decision fields come from the
-  // deterministic rules; an empty time field stays as typed so the contract rejects it.
-  const explainInput = useMemo(() => {
-    if (!room) return null;
-    const request = {
-      start: start ?? -1,
-      end: end ?? -1,
-      now: current ?? -1,
-      blocked: room.blocked,
-      bookings: room.bookings,
-    };
-    return {
-      roomLabel: room.name,
-      start: startStr,
-      end: endStr,
-      isAvailable: canBook(request),
-      reasonCode: availabilityReason(request),
-    };
-  }, [room, start, end, current, startStr, endStr]);
+  const update = (field: keyof AvailabilityForm) => (value: string) => {
+    setForm((f) => ({ ...f, [field]: value }));
+    setSubmitted(false);
+  };
 
   const check = () => setSubmitted(true);
 
@@ -132,19 +65,12 @@ function App() {
     setSubmitted(false);
   };
 
-  const dayNow = new Date();
-  const todayLabel = dayNow.toLocaleDateString(undefined, {
-    weekday: "long",
-    month: "short",
-    day: "numeric",
-  });
-
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       {/* Header */}
       <header className="bg-white border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm">
+          <div className="h-10 w-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm shrink-0">
             <Building2 className="h-5 w-5" />
           </div>
           <div>
@@ -152,7 +78,7 @@ function App() {
               Smart Campus Room Availability
             </h1>
             <p className="text-sm text-slate-500">
-              Check whether a campus room is free for your requested time slot.
+              Check whether {ROOM_NAME} is free for your requested time slot.
             </p>
           </div>
         </div>
@@ -169,69 +95,63 @@ function App() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Room
-                </label>
-                <select
-                  value={roomId}
-                  onChange={(e) => {
-                    setRoomId(e.target.value);
-                    setSubmitted(false);
-                  }}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-                >
-                  {SAMPLE_ROOMS.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} {r.blocked ? "(blocked)" : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label htmlFor="now" className="block text-sm font-medium text-slate-700 mb-1">
                   Current time (HH:MM)
                 </label>
                 <input
+                  id="now"
                   type="time"
-                  value={currentStr}
-                  onChange={(e) => {
-                    setCurrentStr(e.target.value);
-                    setSubmitted(false);
-                  }}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  value={form.now}
+                  onChange={(e) => update("now")(e.target.value)}
+                  className={INPUT_CLASS}
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Start
+                  <label htmlFor="start" className="block text-sm font-medium text-slate-700 mb-1">
+                    Start (HH:MM)
                   </label>
                   <input
+                    id="start"
                     type="time"
-                    value={startStr}
-                    onChange={(e) => {
-                      setStartStr(e.target.value);
-                      setSubmitted(false);
-                    }}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    value={form.start}
+                    onChange={(e) => update("start")(e.target.value)}
+                    className={INPUT_CLASS}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    End
+                  <label
+                    htmlFor="durationMinutes"
+                    className="block text-sm font-medium text-slate-700 mb-1"
+                  >
+                    Duration (minutes)
                   </label>
                   <input
-                    type="time"
-                    value={endStr}
-                    onChange={(e) => {
-                      setEndStr(e.target.value);
-                      setSubmitted(false);
-                    }}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    id="durationMinutes"
+                    type="number"
+                    inputMode="numeric"
+                    step={1}
+                    value={form.durationMinutes}
+                    onChange={(e) => update("durationMinutes")(e.target.value)}
+                    className={INPUT_CLASS}
                   />
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="roomBlocked" className="block text-sm font-medium text-slate-700 mb-1">
+                  Room blocked
+                </label>
+                <select
+                  id="roomBlocked"
+                  value={form.roomBlocked}
+                  onChange={(e) => update("roomBlocked")(e.target.value)}
+                  className={INPUT_CLASS}
+                >
+                  <option value="no">no</option>
+                  <option value="yes">yes</option>
+                </select>
               </div>
 
               <div className="flex gap-2 pt-1">
@@ -256,10 +176,8 @@ function App() {
         <section className="lg:col-span-3 space-y-6">
           {submitted ? (
             <>
-              <ResultCard verdict={verdict} room={room} start={start} end={end} />
-              {explainInput && (
-                <ExplanationPanel key={JSON.stringify(explainInput)} input={explainInput} />
-              )}
+              <ResultCard decision={decision} message={message} />
+              <ExplanationPanel key={JSON.stringify(explainInput)} input={explainInput} />
             </>
           ) : (
             <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">
@@ -271,7 +189,7 @@ function App() {
             </div>
           )}
 
-          {room && <RoomSchedule room={room} todayLabel={todayLabel} />}
+          <RoomSchedule blocked={form.roomBlocked === "yes"} />
         </section>
       </main>
 
@@ -283,55 +201,53 @@ function App() {
   );
 }
 
-function ResultCard({
-  verdict,
-  room,
-  start,
-  end,
-}: {
-  verdict: Verdict;
-  room: Room | undefined;
-  start: number | null;
-  end: number | null;
-}) {
-  if (verdict.kind === "available") {
-    return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6 shadow-sm">
-        <div className="flex items-start gap-3">
-          <CheckCircle2 className="h-6 w-6 text-emerald-600 mt-0.5 shrink-0" />
-          <div>
-            <h3 className="font-semibold text-emerald-900">Available</h3>
-            <p className="text-sm text-emerald-800 mt-1">
-              {room?.name} is free from {toHHMM(start ?? 0)} to{" "}
-              {toHHMM(end ?? 0)}. You can proceed with this booking.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const palette = {
-    border: "border-rose-200",
-    bg: "bg-rose-50",
-    icon: "text-rose-600",
-    title: "text-rose-900",
-    body: "text-rose-800",
-    Icon: XCircle,
-    label: "Unavailable",
-  };
+// Shows isAvailable, reasonCode and message exactly as checkAvailability and messageFor return them.
+function ResultCard({ decision, message }: { decision: AvailabilityDecision; message: string }) {
+  const ok = decision.isAvailable;
+  const palette = ok
+    ? {
+        border: "border-emerald-200",
+        bg: "bg-emerald-50",
+        icon: "text-emerald-600",
+        title: "text-emerald-900",
+        body: "text-emerald-800",
+        Icon: CheckCircle2,
+        label: "Available",
+      }
+    : {
+        border: "border-rose-200",
+        bg: "bg-rose-50",
+        icon: "text-rose-600",
+        title: "text-rose-900",
+        body: "text-rose-800",
+        Icon: XCircle,
+        label: "Unavailable",
+      };
 
   return (
-    <div className={`rounded-2xl border ${palette.border} ${palette.bg} p-5 sm:p-6 shadow-sm`}>
+    <div
+      className={`rounded-2xl border ${palette.border} ${palette.bg} p-5 sm:p-6 shadow-sm`}
+      aria-live="polite"
+    >
       <div className="flex items-start gap-3">
         <palette.Icon className={`h-6 w-6 ${palette.icon} mt-0.5 shrink-0`} />
-        <div className="w-full">
-          <h3 className={`font-semibold ${palette.title}`}>{palette.label}</h3>
-          <ul className={`mt-2 text-sm ${palette.body} space-y-1.5 list-disc list-inside`}>
-            {verdict.reasons.map((r, i) => (
-              <li key={i}>{r}</li>
-            ))}
-          </ul>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className={`font-semibold ${palette.title}`}>{palette.label}</h3>
+            <code
+              data-testid="isAvailable"
+              className="rounded bg-white/70 px-1.5 py-0.5 text-xs text-slate-600 break-all"
+            >
+              isAvailable: {String(decision.isAvailable)}
+            </code>
+            <code
+              data-testid="reasonCode"
+              className="rounded bg-white/70 px-1.5 py-0.5 text-xs text-slate-600 break-all"
+            >
+              {decision.reasonCode}
+            </code>
+          </div>
+          <p className={`text-sm ${palette.body} mt-1`}>{message}</p>
         </div>
       </div>
     </div>
@@ -408,59 +324,47 @@ function ExplanationPanel({ input }: { input: unknown }) {
   );
 }
 
-function RoomSchedule({ room, todayLabel }: { room: Room; todayLabel: string }) {
-  const sorted = [...room.bookings].sort((a, b) => a.start - b.start);
+function RoomSchedule({ blocked }: { blocked: boolean }) {
+  const sorted = [...BOOKINGS].sort((a, b) => a.start - b.start);
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-2 mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           <MapPin className="h-4 w-4 text-sky-600" />
-          <h2 className="font-semibold text-slate-900">{room.name}</h2>
+          <h2 className="font-semibold text-slate-900">{ROOM_NAME} (fictional)</h2>
         </div>
-        <span className="text-xs text-slate-400">{todayLabel}</span>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mb-4">
-        <span>{room.building}</span>
-        <span className="flex items-center gap-1">
-          <DoorClosed className="h-3.5 w-3.5" /> Seats {room.capacity}
-        </span>
-        {room.blocked ? (
-          <span className="inline-flex items-center rounded-full bg-rose-100 text-rose-700 px-2 py-0.5 font-medium">
+        {blocked ? (
+          <span className="inline-flex items-center rounded-full bg-rose-100 text-rose-700 px-2 py-0.5 text-xs font-medium">
             Blocked
           </span>
         ) : (
-          <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-700 px-2 py-0.5 font-medium">
+          <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-700 px-2 py-0.5 text-xs font-medium">
             Open
           </span>
         )}
       </div>
 
-      <Timeline room={room} />
+      <Timeline blocked={blocked} />
 
       <h3 className="text-sm font-medium text-slate-700 mt-5 mb-2">
-        Existing bookings
+        Existing bookings (same day)
       </h3>
-      {sorted.length === 0 ? (
-        <p className="text-sm text-slate-400">No bookings today.</p>
-      ) : (
-        <ul className="divide-y divide-slate-100">
-          {sorted.map((b) => (
-            <li key={b.id} className="flex items-center justify-between py-2 text-sm">
-              <span className="text-slate-700">{b.title}</span>
-              <span className="flex items-center gap-1 text-slate-500 tabular-nums">
-                <Clock className="h-3.5 w-3.5" />
-                {toHHMM(b.start)}–{toHHMM(b.end)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="divide-y divide-slate-100">
+        {sorted.map((b) => (
+          <li key={b.id} className="flex items-center justify-between py-2 text-sm">
+            <span className="text-slate-700">{b.id}</span>
+            <span className="flex items-center gap-1 text-slate-500 tabular-nums">
+              <Clock className="h-3.5 w-3.5" />
+              {toHHMM(b.start)}–{toHHMM(b.end)}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-function Timeline({ room }: { room: Room }) {
+function Timeline({ blocked }: { blocked: boolean }) {
   const blocks = Array.from({ length: 24 }, (_, h) => h);
   return (
     <div>
@@ -468,12 +372,9 @@ function Timeline({ room }: { room: Room }) {
         {blocks.map((h) => {
           const start = h * 60;
           const end = start + 60;
-          const booking = room.bookings.find(
-            (b) => start < b.end && end > b.start,
-          );
-          const blockedSeg = room.blocked;
+          const booking = BOOKINGS.find((b) => start < b.end && end > b.start);
           let cls = "bg-emerald-100 hover:bg-emerald-200";
-          if (blockedSeg) cls = "bg-rose-200 hover:bg-rose-300";
+          if (blocked) cls = "bg-rose-200 hover:bg-rose-300";
           else if (booking) cls = "bg-sky-200 hover:bg-sky-300";
           return (
             <div
