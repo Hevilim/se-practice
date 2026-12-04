@@ -25,7 +25,7 @@
     if (taken) {
       return { ok: false, rule: 'R3', seatsLeft: left };
     }
-    if (left === 0) {
+    if (left <= 0) {
       return { ok: false, rule: 'R4', seatsLeft: left };
     }
     if (request.seats > left) {
