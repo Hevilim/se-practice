@@ -1,0 +1,65 @@
+Every cell of smart-campus-checker.xlsx (sheet!cell, then its value or formula)
+Checker!A1	Smart Campus checker - Room A-101 (fictional)
+Checker!A2	Inputs
+Checker!D2	Helpers (do not edit)
+Checker!A3	start (HH:MM)
+Checker!B3	11:30
+Checker!D3	start in minutes
+Checker!E3	=IF(AND(LEN(B3)=5,MID(B3,3,1)=":",ISNUMBER(--LEFT(B3,2)),ISNUMBER(--RIGHT(B3,2))),IF(AND(--LEFT(B3,2)>=0,--LEFT(B3,2)<=23,--RIGHT(B3,2)>=0,--RIGHT(B3,2)<=59),--LEFT(B3,2)*60+--RIGHT(B3,2),-1),-1)
+Checker!A4	durationMinutes
+Checker!B4	60
+Checker!D4	duration is a whole number > 0
+Checker!E4	=IF(ISNUMBER(B4),AND(B4=INT(B4),B4>0),FALSE)
+Checker!A5	roomBlocked (yes/no)
+Checker!B5	no
+Checker!D5	end in minutes
+Checker!E5	=IF(AND(E4,E3>=0),E3+B4,-1)
+Checker!A6	now (HH:MM)
+Checker!B6	09:00
+Checker!D6	now in minutes
+Checker!E6	=IF(AND(LEN(B6)=5,MID(B6,3,1)=":",ISNUMBER(--LEFT(B6,2)),ISNUMBER(--RIGHT(B6,2))),IF(AND(--LEFT(B6,2)>=0,--LEFT(B6,2)<=23,--RIGHT(B6,2)>=0,--RIGHT(B6,2)<=59),--LEFT(B6,2)*60+--RIGHT(B6,2),-1),-1)
+Checker!D7	overlapping bookings
+Checker!E7	=IF(E5<0,0,SUMPRODUCT((E3<Bookings!E2:E3)*(E5>Bookings!D2:D3)))
+Checker!A8	Outputs
+Checker!D8	first overlapping booking
+Checker!E8	=IF(E7>0,IFERROR(LOOKUP(2,1/((E3<Bookings!E2:E3)*(E5>Bookings!D2:D3)),Bookings!F2:F3),""),"")
+Checker!A9	isAvailable
+Checker!B9	=B10="available"
+Checker!D9	end as HH:MM
+Checker!E9	=IF(E5=1440,"24:00",IF(E5<0,"",TEXT(INT(E5/60),"00")&":"&TEXT(MOD(E5,60),"00")))
+Checker!A10	reasonCode
+Checker!B10	=IF(OR(E3<0,E6<0,NOT(E4),E5>1440),"invalid_time",IF(E3<=E6,"past_time",IF(B4>120,"too_long",IF(B5="yes","room_blocked",IF(E7>0,"overlap","available")))))
+Checker!A11	message
+Checker!B11	=IF(B10="overlap","Overlaps the booking "&E8&".",IF(B10="available","Room A-101 is available "&B3&"-"&E9&".",VLOOKUP(B10,Messages!A2:B7,2,FALSE)))
+Bookings!A1	id
+Bookings!B1	start
+Bookings!C1	end
+Bookings!D1	start in minutes
+Bookings!E1	end in minutes
+Bookings!F1	label
+Bookings!A2	B1
+Bookings!B2	10:00
+Bookings!C2	11:00
+Bookings!D2	=IF(AND(LEN(B2)=5,MID(B2,3,1)=":",ISNUMBER(--LEFT(B2,2)),ISNUMBER(--RIGHT(B2,2))),IF(AND(--LEFT(B2,2)>=0,--LEFT(B2,2)<=23,--RIGHT(B2,2)>=0,--RIGHT(B2,2)<=59),--LEFT(B2,2)*60+--RIGHT(B2,2),-1),-1)
+Bookings!E2	=IF(AND(LEN(C2)=5,MID(C2,3,1)=":",ISNUMBER(--LEFT(C2,2)),ISNUMBER(--RIGHT(C2,2))),IF(AND(--LEFT(C2,2)>=0,--LEFT(C2,2)<=23,--RIGHT(C2,2)>=0,--RIGHT(C2,2)<=59),--LEFT(C2,2)*60+--RIGHT(C2,2),-1),-1)
+Bookings!F2	=A2&" "&B2&"-"&C2
+Bookings!A3	B2
+Bookings!B3	14:00
+Bookings!C3	15:00
+Bookings!D3	=IF(AND(LEN(B3)=5,MID(B3,3,1)=":",ISNUMBER(--LEFT(B3,2)),ISNUMBER(--RIGHT(B3,2))),IF(AND(--LEFT(B3,2)>=0,--LEFT(B3,2)<=23,--RIGHT(B3,2)>=0,--RIGHT(B3,2)<=59),--LEFT(B3,2)*60+--RIGHT(B3,2),-1),-1)
+Bookings!E3	=IF(AND(LEN(C3)=5,MID(C3,3,1)=":",ISNUMBER(--LEFT(C3,2)),ISNUMBER(--RIGHT(C3,2))),IF(AND(--LEFT(C3,2)>=0,--LEFT(C3,2)<=23,--RIGHT(C3,2)>=0,--RIGHT(C3,2)<=59),--LEFT(C3,2)*60+--RIGHT(C3,2),-1),-1)
+Bookings!F3	=A3&" "&B3&"-"&C3
+Messages!A1	reasonCode
+Messages!B1	message
+Messages!A2	invalid_time
+Messages!B2	Enter times as HH:MM and a whole-number duration from 1 to 120 minutes that ends by 24:00.
+Messages!A3	past_time
+Messages!B3	Choose a start time later than the current time.
+Messages!A4	too_long
+Messages!B4	A booking can last at most 120 minutes.
+Messages!A5	room_blocked
+Messages!B5	Room A-101 is blocked.
+Messages!A6	overlap
+Messages!B6	Overlaps an existing booking.
+Messages!A7	available
+Messages!B7	Room A-101 is available.
