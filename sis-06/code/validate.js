@@ -15,7 +15,9 @@
   // Returns { ok: true, request: { name, seats } } or { ok: false, rule: 'R1' | 'R2' }.
   // R1 is checked before R2, as the contract orders them.
   function validateRequest(rawName, rawSeats) {
-    var name = toText(rawName).trim();
+    // One Unicode form, and no invisible format characters (zero-width space, BOM), so a name
+    // cannot look like an existing one and pass R1 or R3.
+    var name = toText(rawName).normalize('NFC').replace(/\p{Cf}/gu, '').trim();
     // Count characters, not UTF-16 code units, so a name like "Ånna" or one with an emoji is measured fairly.
     var nameLength = Array.from(name).length;
     if (nameLength < NAME_MIN || nameLength > NAME_MAX) {
