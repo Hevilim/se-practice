@@ -370,26 +370,140 @@ implementation + debugging from §7.1, in minutes.
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Functional tests | | | |
-| Build and repair time | | | |
-| Customization | | | |
-| Security controls | | | |
-| Versioning / portability | | | |
-| Ongoing cost | | | |
+| Functional tests | 8/8 | 8/8 | Section 6, every case PASS on both sides. Code: the result card, Excel: cells B9 to B11 and the Bookings sheet |
+| Build and repair time | 4 min (3 + 1) | 4 min (3 + 1) | Section 7.1. In code the repair was the missing isAvailable label, in Excel the end time printed as hh:mm and had to be built with INT and MOD |
+| Customization | Any layout, a Check button, a list of bookings, works at 390 px | Only cells, no button without a macro, no real time field | Section 4.5 and section 5.3, the screenshots code-narrow.png and lowcode-t1-available.png |
+| Security controls | 133 automatic tests, React text output, select for yes / no, but npm audit shows 25 vulnerabilities | No tests, a list validation that a script can bypass (maybe gave available), no packages to audit | Section 8, rows Input validation, SCA and DAST |
+| Versioning / portability | Plain text files in git, a diff per change, runs with Node on any OS | One binary .xlsx in git, no useful diff, needs Excel (or a program that reads .xlsx), formulas.txt made by a script | Section 7.3, lowcode/formulas.txt |
+| Ongoing cost | 0, free tools (Node, Vite, Vitest), only the time to update packages | COST_TODO | Section 5.1 and the 25 findings of npm audit in section 8 |
 
 ### 9.2 The comparison prompt and the answer
 
 What you sent, exactly (the deck's prompt, then what you attached or pasted):
 
 ```text
-(paste here)
+Compare these code-based and low-code implementations against the same requirements and test evidence. Assess correctness, maintainability, portability, cost, and security. Identify unsupported assumptions. For each risk, provide the observable evidence needed to verify it. Do not treat a platform as secure merely because it is low-code.
+
+(Then I pasted sections 3, 6, 7 and 8 of this lab-report.md as they are above, in the same message.)
 ```
 
 The answer, unedited:
 
 ```text
-(paste here)
+Code-based vs. low-code (Excel) build: comparative assessment
+
+Bottom line
+
+Both builds report 8/8, but the evidence does not support calling them equivalent.
+
+- **The low-code build has a confirmed fail-open defect.** `roomBlocked = maybe` returns `TRUE, available`. That is a correctness bug before it is a security finding, and no acceptance test covers it. That is why "8/8" and "1 unresolved defect" can both be true.
+- **The code build has a confirmed supply-chain issue.** `npm audit` found 25 vulnerabilities, 1 high in production dependencies. It also has an unused dependency, `@supabase/supabase-js`, that probably brings that vulnerability in.
+- **The two builds were not tested the same way.** The input that broke Excel was never sent past the code build's UI, so "code: ok" on input validation is not yet proven.
+- **The `ok` ratings for Excel are mostly absences.** No sharing, no connections, no HTML rendering. These describe a local file, not controls. Nothing prevents a user from editing the Bookings sheet, the `now` cell, or the formulas.
+
+---
+
+1. Correctness
+
+1.1 Contract drift that the PASS verdicts hide
+
+The Expected column checks only status and `reasonCode`. The SC table promises more than that, and both builds differ from it.
+
+| Contract (§3.2) | Code observed | Low-code observed | Problem |
+|---|---|---|---|
+| SC1: "Choose a start time later than **now**." | "...later than **the current time**." | same as code | Both builds differ from the contract text |
+| SC3: the message **names the booking** | "Overlaps the existing booking 10:00-11:00." | "Overlaps the booking **B1** 10:00-11:00." | The code build does not name B1, so SC3 is not met as written |
+| SC4: "Room A-101 is blocked." ("same message" in both) | "...is blocked and cannot be booked." | "Room A-101 is blocked." | The builds give different messages for the same code |
+| SC6 / T4: "validation error" | `Unavailable`, isAvailable false | `FALSE` | A validation error is shown exactly like an unavailable room. The contract never says how it should look |
+| SC2 / T4 messages | "Enter a valid start time..." | "Enter **times as HH:MM**..." | Both add an "ends by 24:00" rule that §3.3 does not state |
+
+**Evidence needed:** A test that also compares `message` to a single canonical string per code, or a contract update that says messages may vary.
+
+1.2 Cases the suite does not cover
+
+Each of these can differ between the builds today without any test failing.
+
+- **Rule precedence.** For example, blocked + past time, or overlap + too long. The contract defines no order, and every test triggers only one rule.
+- **Boundaries:**
+  - `start == now` (09:00). SC1 says `<=` means past.
+  - Duration exactly 1, exactly 120, and 1.5.
+  - Start 11:00, which touches B1's end. T7 only tests touching a booking's start.
+  - 23:30 + 60, which crosses midnight.
+- **Malformed times.** `9:00`, `24:00`, `25:99`, an empty start. This matters most for Excel, where `start` is a text cell.
+- **`roomBlocked` outside yes/no.** This is the known defect.
+
+1.3 How T8 is checked
+
+- **Code:** T8 reads the list on the page. If the logic mutated the constant array without a re-render, the page could still show B1 and B2. Stronger evidence is a unit test that runs the check against an `Object.freeze`d bookings array, or one that deep-compares the array before and after.
+- **Excel:** Formulas cannot write to other cells, so the claim is structurally sound. However, T8 does not test what a user can do, such as typing over the Bookings rows (see §5).
+
+---
+
+2. Comparison by dimension
+
+| Dimension | Code-based | Low-code (Excel) | Confidence in the report's evidence |
+|---|---|---|---|
+| Correctness | 8/8. SC3 wording not met. Input outside yes/no not tested in the logic | 8/8 plus 1 known fail-open defect | Medium. Only one rule is triggered per test, no boundary cases, messages not compared |
+| Maintainability | Text diffs and 133 tests (count claimed, no output shown) | One long nested IF with no names. Binary in git. `formulas.txt` can drift from the workbook | High that code is easier to maintain. The "harder in a month" statement is correctly labelled an impression |
+| Portability | "Runs anywhere with Node" is not shown: no Node version, `engines` field or lockfile is mentioned. `<input type=time>` shows differently by locale (12-hour vs. 24-hour) | Tested only in Excel for Mac 16.100. Not tested in LibreOffice, Google Sheets or Excel for Windows. Text-to-time parsing may depend on locale | Low for both |
+| Cost | Ongoing dependency patching (25 vulnerabilities). Hosting not addressed | Microsoft 365 licence per editor. Manual testing costs about 2× per run, and that repeats on every change | Low. One run of each, minutes too small to compare, order of builds not stated |
+| Security | Real supply-chain exposure. The client controls trust inputs | Fail-open input. No integrity protection. Metadata leakage not fully checked. CSV injection not considered | Medium. See §5 |
+
+---
+
+3. Unsupported assumptions
+
+1. **"Excel data validation enforces yes/no."** The report itself disproves this. Data validation applies only to typing in the UI. Paste, scripts, fill-down and macros bypass it, and so does a disabled error alert. The formula must fail closed, not rely on the dropdown.
+2. **"The code build cannot receive `maybe` because the select allows only yes and no."** This is the same assumption, made about the browser instead. DevTools, a changed `<option>`, or a direct call to the logic function bypasses it. It was not tested.
+3. **"abc could not be typed, therefore the input is safe."** This describes Chrome's number input. Firefox accepts letters in `type=number`, and every browser accepts `e`, so `1e2` and `1e3` are possible inputs. The validator must be tested with raw strings, separately from the browser control.
+4. **"`now` and `roomBlocked` are inputs."** This is acceptable for a test harness, but the student is the one who sets them. In any deployment, a student could set the current time to 00:00 or unblock the room. The trust boundary is not stated in either build.
+5. **"localhost only means permissions are ok."** This is true only for `npm run dev`. The production build and its hosting are not described, and the app has no authentication or authorisation at all.
+6. **"The file is local and not shared, so permissions are ok" (Excel).** Being local controls who can reach the file. It does nothing for integrity: anyone who opens it can edit Bookings, `now` or the formulas. Sheet protection is not mentioned.
+7. **"Microsoft patches Excel, so dependency risk is n/a."** The risk does not disappear. It moves to the platform vendor. The rating should be "not assessed" or "ok, version current as of <date>", with evidence.
+8. **"0 defects" for the code build.** This holds only if defects exclude the 25 known vulnerabilities and the SC3 message gap. The report should define what a defect is.
+9. **Timing as a cost signal.** n = 1, minutes in single digits, AI-assisted, and both builds were done by the same person. The second build benefits from the design work of the first, and the build order is not recorded.
+10. **"133 tests" as review evidence.** No run output is shown, and it is unclear which tests correspond to T1–T8 or to the hostile inputs.
+
+---
+
+4. Risk register with verification evidence
+
+| # | Risk | Build | Observable evidence to confirm or close it |
+|---|---|---|---|
+| R1 | Any `roomBlocked` value other than `yes` is treated as not blocked | Excel (confirmed) | Already observed: `maybe` gives `TRUE, available`. After the fix, `maybe`, `""`, `Yes` and `YES ` (trailing space) each return `invalid_time` or `room_blocked`, never `available`. The new formula text in `formulas.txt` shows an explicit `="no"` check |
+| R2 | The same fail-open exists in the logic, hidden by the `<select>` | Code (unverified) | A unit test calling the check function with `roomBlocked: 'maybe'` and with `undefined`. Also a DevTools test: change an option's value to `maybe`, submit, and record the result card |
+| R3 | Rule precedence differs between the builds | Both | A combined test, for example 08:00 + 0 min + blocked. Record the `reasonCode` in each build. They must match each other and an order written into the contract |
+| R4 | Boundary errors | Both | Results for `start=09:00`, durations 1, 120 and 1.5, start 11:00 + 60, and 23:30 + 60, recorded in both builds |
+| R5 | Excel converts the "text HH:MM" input to a time value, which breaks the parsing | Excel | The cell's format (Text vs. General) and the result of `=ISTEXT(start)` after typing `11:30`. Also T1 repeated after pasting `11:30` from another app |
+| R6 | A vulnerable production dependency is shipped | Code (confirmed) | `npm ls ws` shows the path, likely through `@supabase/supabase-js` → realtime-js. Then remove the unused package, and `npm audit --omit=dev` should report 0 |
+| R7 | Dev-server vulnerabilities (Vite) can be exploited | Code | The Vite version from `npm ls vite`, checked against the audit advisories. Confirm that `--host` is never used. Record whether the critical findings are in vite or esbuild, or only in unused tooling |
+| R8 | Secrets elsewhere than `app/src` | Code | `git log -p --all \| grep -iE 'supabase\|key\|token\|secret'`. Also search `dist/` after `npm run build`, because `VITE_*` environment variables are embedded in the bundle. Also check the screenshots |
+| R9 | The workbook leaks local paths and usernames | Excel | `unzip -p file.xlsx xl/workbook.xml \| grep -i absPath`, which shows the local directory path. Also `docProps/app.xml` and the `lastModifiedBy` field in `docProps/core.xml`. Checking only the author field is not enough |
+| R10 | Users can tamper with bookings or formulas | Excel | Whether sheet or workbook protection is on (Review → Protect Sheet). Try overwriting B1's end cell and record whether Excel refuses. A hash of the Bookings range before and after a session |
+| R11 | CSV export enables formula injection | Excel | Enter `=HYPERLINK("http://x","click")` or `=1+1` in `start`, export to CSV, and inspect the raw CSV text. Check whether the value is written unescaped |
+| R12 | `formulas.txt` drifts from the workbook | Excel | The script that generates it, stored in the repo, and a check (CI or a pre-commit hook) that regenerates the file and diffs it |
+| R13 | The workbook contains macros or other active content | Excel | The extension is `.xlsx` and `unzip -l` shows no `vbaProject.bin`. Also record what the "script" used to write `formulas.txt` was (VBA, Office Script or external) |
+| R14 | The client controls `now` and `roomBlocked` | Both | For the prototype, a note in the contract that these are test inputs. For deployment, evidence that the server provides `now` and that only an administrator can set `roomBlocked` |
+| R15 | Portability claims are untested | Both | Code: `node --version`, the `engines` field, a committed lockfile, and T1–T8 passing on a clean clone in a second environment. Excel: T1–T8 repeated in Excel for Windows or Excel for web, and LibreOffice Calc, with the formula functions used listed (for example `LET`, `TEXTSPLIT`, `XLOOKUP`) |
+| R16 | The 133-test claim cannot be audited | Code | The `npm test` output with pass and fail counts and a commit hash. A mapping from T1–T8 and the hostile inputs to test names |
+
+---
+
+5. Suggested corrections to the report
+
+1. **Make the defect a test.** Add T9: `roomBlocked = maybe` → expected `invalid_time`, applied to both builds. Low-code would then honestly score 8/9 until it is fixed.
+2. **Change Excel's input-validation rating from "issue (security)" to also "FAIL (correctness)".** Fix it in the formula so it fails closed.
+3. **Re-run the hostile inputs against the code build's logic, not only its UI.** Until then, change the code's DAST rating from `ok` to "UI ok, logic untested".
+4. **Fix or remove the SC3 message gap in the code build,** and decide whether messages must be identical. SC1 and SC4 say "same message".
+5. **Change dependency updates for Excel from `n/a` to an assessed rating,** with the date and the current version from Microsoft's release notes.
+6. **Add sheet protection to the Excel build** and state the trust boundary for `now` and `roomBlocked` in both builds.
+7. **Remove `@supabase/supabase-js`,** re-run `npm audit --omit=dev`, and record the result.
+8. **Add the `absPath` metadata check and the CSV injection check** to the Secrets and Output handling rows.
+
+None of the points above lead to "low-code is secure" or "code is secure". In this run, each build's main risk was different. Excel's came from trusting the platform's UI controls, and the code build's came from its dependency graph. Both builds share the same untested assumption that whoever enters the data can be trusted.
 ```
+
+The answer came from a new Claude Code chat with no tools (claude -p in an empty folder), model Claude Opus 5.5. The only change: I removed the # signs at the start of the 10 heading lines, because they break the sections of this file.
 
 ### 9.3 Its claims, checked
 
@@ -397,15 +511,19 @@ The answer, unedited:
 
 | Claim (from the answer) | What I checked | Label |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
+| R2: the code build has the same fail-open as Excel, hidden by the select | I ran checkAvailability(parseForm(...)) with roomBlocked = maybe in a short Vitest test (I deleted it after). The result was isAvailable true, available. So my ok for the code build in section 8 is only true for the page, not for the logic | confirmed |
+| R6: the high ws vulnerability comes through the unused @supabase/supabase-js | npm ls ws shows @supabase/supabase-js 2.57.4, then @supabase/realtime-js 2.15.5, then ws 8.18.3. grep shows nothing in app/src imports supabase | confirmed |
+| R9: the workbook leaks the local path, not only the author name | unzip -p lowcode/smart-campus-checker.xlsx xl/workbook.xml shows absPath url="/Users/hevilim/Developer/se-practice/week-12/lowcode/". So my Secrets row missed it | confirmed |
+| R16: the 133 tests have no run output shown | Section 4.3 has the pasted npm test output with 133 passed, and the run of section 2.2 is there too. The answer only saw sections 3, 6, 7 and 8 | unsupported |
+| R5: Excel may turn the text 11:30 into a time value after a paste | I did not paste from another app, the cells are formatted as text and T1 worked when a script set them | plausible |
 
 ### 9.4 My recommendation
 
-**Recommended:** code-based / low-code
+**Recommended:** code-based
 
 <!-- At least 40 words, citing your own numbers from §6, §7 and §8. Write below this line -->
+
+Both builds passed 8 of 8 cases and both took 4 minutes to build and repair, so speed does not decide it. The code build has 133 automatic tests, a readable git diff and a page that works at 390 px. The Excel build has 0 tests, testing took 4 minutes against 2, it is one binary file in git, and it still has 1 open defect (maybe gave available). The code build must fix its own problems too: the 25 npm audit findings and the same maybe case in the logic.
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -413,7 +531,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| KNOWN_TODO | |
 
 ---
 
