@@ -234,7 +234,7 @@ code-desktop.png shows the page at 1280 px wide with T1 checked: the form on the
 | | |
 | --- | --- |
 | Builder | Microsoft Excel for Mac, version 16.100 |
-| Plan (must be a free one: say so) | PLAN_TODO |
+| Plan (must be a free one: say so) | free, the Microsoft 365 Education licence that KBTU gives to students. I did not buy anything |
 | Built-in AI used (`no`, or `yes` and for what) | no. Copilot in Excel was not used. Claude Code wrote a small script that typed the cells and formulas into Excel, see AI_USAGE.md |
 | Export (what is in `lowcode/`) | smart-campus-checker.xlsx (the workbook), bookings.csv and messages.csv (the data), formulas.txt (every cell and formula) |
 
@@ -375,7 +375,7 @@ implementation + debugging from §7.1, in minutes.
 | Customization | Any layout, a Check button, a list of bookings, works at 390 px | Only cells, no button without a macro, no real time field | Section 4.5 and section 5.3, the screenshots code-narrow.png and lowcode-t1-available.png |
 | Security controls | 133 automatic tests, React text output, select for yes / no, but npm audit shows 25 vulnerabilities | No tests, a list validation that a script can bypass (maybe gave available), no packages to audit | Section 8, rows Input validation, SCA and DAST |
 | Versioning / portability | Plain text files in git, a diff per change, runs with Node on any OS | One binary .xlsx in git, no useful diff, needs Excel (or a program that reads .xlsx), formulas.txt made by a script | Section 7.3, lowcode/formulas.txt |
-| Ongoing cost | 0, free tools (Node, Vite, Vitest), only the time to update packages | COST_TODO | Section 5.1 and the 25 findings of npm audit in section 8 |
+| Ongoing cost | 0, free tools (Node, Vite, Vitest), only the time to update packages | 0 for me with the free KBTU licence, but a Microsoft 365 licence for every editor after university | Section 5.1 and the 25 findings of npm audit in section 8 |
 
 ### 9.2 The comparison prompt and the answer
 
@@ -519,11 +519,11 @@ The answer came from a new Claude Code chat with no tools (claude -p in an empty
 
 ### 9.4 My recommendation
 
-**Recommended:** code-based
+**Recommended:** low-code
 
 <!-- At least 40 words, citing your own numbers from §6, §7 and §8. Write below this line -->
 
-Both builds passed 8 of 8 cases and both took 4 minutes to build and repair, so speed does not decide it. The code build has 133 automatic tests, a readable git diff and a page that works at 390 px. The Excel build has 0 tests, testing took 4 minutes against 2, it is one binary file in git, and it still has 1 open defect (maybe gave available). The code build must fix its own problems too: the 25 npm audit findings and the same maybe case in the logic.
+For this small feature I recommend the low-code build. Both builds passed 8 of 8 cases and both took 4 minutes to build and repair. The Excel build has no packages, so it has 0 npm audit findings against 25 in the code build, and it needs no server and no Node. Its 1 open defect (maybe gave available) can be fixed in one formula, and the code build has the same problem in its logic. If the feature grows, the 133 tests and the git diff of the code build will matter more, and I would switch.
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -531,7 +531,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| KNOWN_TODO | |
+| none | |
 
 ---
 
@@ -546,3 +546,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      took 34 minutes against 6." -->
 
 <!-- Write your reflection below this line -->
+
+Claude Code with Opus 5.5 built the code version and wrote the script that typed the Excel formulas. The first Excel run gave invalid_time for every case, because the script wrote to the wrong workbook and sent the duration as text. After that fix, T1 and T7 said "available 11:30-hh:mm", because TEXT with "hh:mm" depends on the Excel language. INT and MOD fixed it. In the code build the first card did not show isAvailable, so I asked for a second change. Then T1 to T8 passed on both sides. The comparison answer said the code logic also accepts roomBlocked = maybe. A small test showed it is true, so my ok in section 8 was only about the page. Its claim that the 133 tests have no output was unsupported, because section 4.3 has it.
