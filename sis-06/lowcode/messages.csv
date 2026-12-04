@@ -1,0 +1,5 @@
+Rule,Message
+R1,"Enter your name, 2 to 30 characters."
+R2,Choose a whole number of seats from 1 to 4.
+R3,This name already has a reservation.
+R4,The event is full.

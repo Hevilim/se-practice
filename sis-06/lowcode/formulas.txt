@@ -1,0 +1,16 @@
+Every formula in event-signup.xlsx, read from the workbook by AppleScript. Rows 2 to 50 of Requests have the same formula, row 2 is shown.
+
+Requests!C2 (Status): =IF(N2="","",IF(N2="OK","reserved","rejected"))
+Requests!D2 (Message): =IF(N2="","",IF(N2="OK","Reserved for "&H2&". Seats: "&B2&". Seats left: "&(L2-B2)&".",IF(N2="R5","Not enough seats. Seats left: "&L2&".",VLOOKUP(N2,Messages!$A$2:$B$5,2,FALSE))))
+Requests!E2 (Seats left): =IF(D2="","",IF(C2="reserved",L2-B2,L2))
+Requests!H2 (Trimmed name): =REGEXREPLACE(A2&"","^\s+|\s+$","")
+Requests!I2 (Name ok (R1)): =AND(LEN(H2)>=2,LEN(H2)<=30)
+Requests!J2 (Seats ok (R2)): =AND(ISNUMBER(B2),B2=INT(B2),B2>=1,B2<=4)
+Requests!K2 (Seats taken before): =SUM(Sample!$B$2:$B$6)+SUMIFS(B$1:B1,C$1:C1,"reserved")
+Requests!L2 (Seats left before): =Event!$B$2-K2
+Requests!M2 (Duplicate (R3)): =SUMPRODUCT(--(LOWER(Sample!$A$2:$A$6)=LOWER(H2)))+SUMPRODUCT((LOWER(H$1:H1)=LOWER(H2))*(C$1:C1="reserved"))>0
+Requests!N2 (Rule): =IF(AND(A2="",B2=""),"",IF(NOT(I2),"R1",IF(NOT(J2),"R2",IF(M2,"R3",IF(L2=0,"R4",IF(B2>L2,"R5","OK"))))))
+Event!B3 (Seats reserved): =SUM(Sample!B2:B6)+SUMIFS(Requests!B2:B50,Requests!C2:C50,"reserved")
+Event!B4 (Seats left): =B2-B3
+List!A2 (the reservation list, a dynamic array): =VSTACK(Sample!A2:B6,FILTER(HSTACK(Requests!H2:H50,Requests!B2:B50),Requests!C2:C50="reserved",HSTACK("","")))
+
