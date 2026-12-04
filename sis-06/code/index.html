@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Event Signup</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 36rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    section { border: 1px solid #ccc; border-radius: 6px; padding: 1rem; margin-top: 1rem; }
+    label { display: block; margin-top: 0.75rem; font-weight: 600; }
+    input { font: inherit; padding: 0.3rem 0.5rem; width: 100%; box-sizing: border-box; }
+    button { font: inherit; margin-top: 1rem; padding: 0.4rem 1.2rem; cursor: pointer; }
+    .status { font-weight: 700; }
+    .status.reserved { color: #1a7f37; }
+    .status.rejected { color: #b42318; }
+    dt { font-weight: 600; }
+    dd { margin: 0 0 0.5rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Student Event Signup</h1>
+  <p><span id="event-name"></span>, capacity <span id="capacity"></span> seats. Reserve 1 to 4 seats by name.</p>
+
+  <section>
+    <h2>Reserve</h2>
+    <!-- Seats is a text field on purpose: the raw text goes to validate.js, so the contract's message shows for every bad value. -->
+    <form id="signup-form" novalidate autocomplete="off">
+      <label for="name">Name</label>
+      <input id="name" name="name" type="text">
+      <label for="seats">Seats (1 to 4)</label>
+      <input id="seats" name="seats" type="text" inputmode="numeric">
+      <button type="submit">Reserve</button>
+    </form>
+  </section>
+
+  <section aria-live="polite">
+    <h2>Result</h2>
+    <dl>
+      <dt>Status</dt>
+      <dd id="result-status" class="status">-</dd>
+      <dt>Message</dt>
+      <dd id="result-message">-</dd>
+      <dt>Seats left</dt>
+      <dd id="seats-left"></dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Reservations</h2>
+    <ol id="reservation-list"></ol>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="validate.js"></script>
+  <script src="logic.js"></script>
+  <script src="view.js"></script>
+  <script>
+    SignupView.mount(document, SignupData.createEvent());
+  </script>
+</body>
+</html>
