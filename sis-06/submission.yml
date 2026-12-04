@@ -1,0 +1,69 @@
+# sis-06/submission.yml — your declaration for this SIS.
+#
+# Facts only. Every explanation goes in report.md; nothing here repeats prose.
+# Fill every value. Check it before you push:
+#
+#     python tests/validate_submission.py
+#
+# The validator checks shape, never quality. A green run is the floor, not the grade.
+# If you cannot run Python, fill the file by hand against the comments — a malformed
+# file costs you nothing if the content is there.
+
+schema: 1
+assignment: "sis-06"            # do not edit
+
+student:
+  name: Karim Aliyev            # as in the university register
+  student_id: 24B031620         # e.g. 00X000000
+  group: Monday 16:00 - 19:00   # your group code, as in the timetable
+  github: Hevilim               # username only, not a URL
+
+assistant:
+  tool: Claude                  # the assistant you worked with, e.g. ChatGPT (web), Claude Code, Bolt.new
+  model: Claude Opus 5.5        # exactly as in report.md section 1, or: not displayed
+
+app:                            # exactly as in report.md section 1
+  name: Student Event Signup    # the application's name
+  language: javascript          # the code-based version's main language, e.g. javascript, python
+  lowcode_platform: Microsoft Excel # e.g. Google Sheets, Glide, AppSheet, Airtable
+  starting_version: new         # new | the commit hash of the unchanged starting version
+
+counts:                         # the checker prints these under --json "measured"
+  test_cases: 8                 # rows in report.md section 5
+  code_pass: 8                  # of those, Code verdict PASS
+  lowcode_pass: 8               # of those, Low-code verdict PASS
+  findings: 9                   # complete rows in report.md 6.2
+  findings_confirmed: 6         # of those, how many are confirmed
+  fixes: 2                      # fixes with a diff in 6.3 and 6.4 (0, 1 or 2)
+  exchanges: 2                  # complete exchanges in report.md section 11
+
+decision:
+  selected: code-based          # code-based | low-code   from report.md 8.3
+  release: ready-with-conditions # ready | ready-with-conditions | not-ready   from report.md 9.2
+
+checker:                        # from your LAST run of python tests/check_sis.py
+  pass: 22
+  fail: 0
+  error: 0
+  commit: dd0163a               # the commit you ran it at: git rev-parse --short HEAD
+                                # (normally the commit just before you commit this file — that is fine)
+  known_fails: []               # every check still FAIL or ERROR, as in report.md 11.3, e.g. [E2]
+
+review_findings:
+  # Three or more. One line each, and each one names what it is about: a test case (T1...),
+  # an acceptance criterion (AC1-AC6), a finding (finding 1...), or a file.
+  # Worthless:        "The AI found some issues that were not real"
+  # Worth everything: "finding 1: code/validate.js accepted seats=2.5; T5 failed before the fix - confirmed"
+  - "finding 4: code/validate.js accepted Aida with a zero-width space as a new name, the list showed Aida twice - confirmed and fixed in 99fb52d"
+  - "finding 2: code/logic.js:28 used left === 0, capacity 10 gave Seats left: -5 instead of The event is full - confirmed and fixed in 21e9d4e"
+  - "finding 6: the assistant said storing seats as text would still pass T1-T8, a mutated copy gave 5/8 PASS - unsupported"
+  - "finding 8: the assistant said a wrong script order in code/index.html breaks the page late, in Chrome it failed at once on load - unsupported"
+
+honesty:
+  tests_written_first: yes      # yes | no   section 5 was written before either version was built
+  review_was_read_only: yes     # yes | no   the Task 5 review modified nothing
+  simulated_never_passed: yes   # yes | no   no simulated or mocked result is counted as PASS
+  only_own_systems_tested: yes  # yes | no   every scan and runtime check targeted my own app only
+  runs_unedited: yes            # yes | no   every output in report.md is pasted from a real run
+  no_secrets_or_personal_data: yes # yes | no   nothing real in sis-06/
+  ai_usage_disclosed: yes       # yes | no   AI_USAGE.md and section 11 are complete
