@@ -1,0 +1,7 @@
+reasonCode,message
+invalid_time,Enter times as HH:MM and a whole-number duration from 1 to 120 minutes that ends by 24:00.
+past_time,Choose a start time later than the current time.
+too_long,A booking can last at most 120 minutes.
+room_blocked,Room A-101 is blocked.
+overlap,Overlaps an existing booking.
+available,Room A-101 is available.
