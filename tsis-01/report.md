@@ -1,0 +1,440 @@
+# TSIS #01 — Report: Vibe-Coded Personal Website
+
+**Name:** Karim Aliyev
+**Group:**
+**Date:** 2026-12-06
+
+Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
+grader find your answers by them. You can add rows to any table, but never remove its header.
+
+---
+
+## 1. Setup
+
+| | |
+| --- | --- |
+| Vibe-coding platform and plan (`free` and its name) | |
+| Assistant (tool) | Claude Code |
+| Exact model (with its version, or `not displayed`) | Claude Opus 5.5 |
+| Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | PHP 8 and MySQL, plain HTML, CSS and JavaScript. No CSS framework. |
+| Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | Kazakh, Russian, English |
+| Hosting (InfinityFree, the subdomain) | InfinityFree, karim.lovestoblog.com |
+
+---
+
+## 2. Task 1 — requirements baseline and Agile plan
+
+### 2.1 Baseline
+
+| | |
+| --- | --- |
+| Target audience | Classmates, teachers at KBTU, and people who want to know me and read my posts. They read Kazakh, Russian or English. |
+| User goals | Visitors want to know who I am and read my blog posts. I want to write new posts on the site with simple HTML and not change the code each time. |
+| Scope | A personal blog: a feed of posts with the date and time on top of each post, a post page, an about me page, a contact form, a privacy page, and a small admin area where only I can log in, write posts with HTML and see a live preview. Three languages. |
+| Constraints | Free InfinityFree hosting with PHP and MySQL only. No paid host or domain. HTTPS. No frameworks that need a build step. Deadline 11 December 2026. |
+| Risks | Someone could break the admin login. Bad HTML in a post could run scripts. The free host can be slow or stop for a while. Translations can be wrong. I could publish too much about myself. |
+| Exclusions | No comments from visitors, no likes, no user accounts for visitors, no photos of other people, no student ID, phone, address or grades. |
+
+### 2.2 Requirements
+
+At least 8 functional requirements:
+
+| ID | Functional requirement |
+| --- | --- |
+| FR-01 | The home page shows the blog feed, newest post first, and a short about me block. |
+| FR-02 | Every post in the feed and on its own page starts with a date and time line, like Sunday, December 6th, 2026 · 8:13pm, written in the current language. |
+| FR-03 | Every post has its own page with a link back to the blog. |
+| FR-04 | The about me page shows my name, my study (Information Systems, 3rd year, KBTU), my school (Lyceum No. 71, physics and maths) and my interests. |
+| FR-05 | Every page has a language switch for Kazakh, Russian and English. It opens the same page in the new language and remembers the choice. |
+| FR-06 | The owner can log in to the admin area with a password and log out. |
+| FR-07 | The owner can create, edit, publish and delete posts. The post text is basic HTML, and a live preview shows the result while typing. |
+| FR-08 | The server keeps only allowed HTML tags in a post (for example b, i, a, p, ul, li) and removes scripts and event attributes. |
+| FR-09 | A post can have text in one, two or three languages. If the current language is missing, the site shows another version with a note. |
+| FR-10 | The contact page has a form (name, e-mail, message). It checks the input and saves the message. The owner reads messages in the admin area. |
+| FR-11 | The privacy page says what the site stores and what it does not. |
+| FR-12 | A missing page or post shows a 404 page in the current language with a link home. |
+
+At least 6 non-functional requirements. **Quality:** responsiveness, usability, accessibility,
+privacy, security, performance, maintainability: all seven covered between them.
+
+| ID | Quality | Non-functional requirement (measurable) |
+| --- | --- | --- |
+| NFR-01 | Responsiveness | Every page works from 360 px to 1920 px wide with no horizontal scroll. On a phone the menu is a button. |
+| NFR-02 | Usability | Every public page is at most 2 clicks from the home page. The live preview updates in less than 1 second after typing. |
+| NFR-03 | Accessibility | Lighthouse accessibility score is 90 or more on the home, post and contact pages. Every image has alt text, every form field has a label, and the site works with the keyboard. |
+| NFR-04 | Privacy | No student ID, phone, address, grades or documents on the site. The contact form stores only name, e-mail and message. No analytics and no third-party cookies. |
+| NFR-05 | Security | HTTPS only. The admin password is stored only as a hash. Every form that changes data has a CSRF token. All SQL uses prepared statements. After 5 wrong passwords the login is blocked for 15 minutes. No secrets in git. |
+| NFR-06 | Performance | Lighthouse performance score is 90 or more on desktop for the home page. A page without images is less than 200 KB. |
+| NFR-07 | Maintainability | All interface texts are in one file per language (lang/kk.php, lang/ru.php, lang/en.php). Header and footer are one shared template. site/AGENTS.md explains the rules. |
+
+### 2.3 User stories and acceptance criteria
+
+At least 6 stories:
+
+| ID | As a … I want … so that … |
+| --- | --- |
+| US-01 | As a visitor (a classmate or a teacher), I want to read short facts about Karim, so that I know what he studies and likes. |
+| US-02 | As a visitor, I want to read the posts newest first with the date and time on top, so that I can follow the blog like a diary. |
+| US-03 | As a visitor who reads Kazakh, Russian or English, I want to switch the language and stay on the same page, so that I do not get lost. |
+| US-04 | As the owner, I want to write a post with simple HTML and see a live preview, so that I can publish without changing the code of the site. |
+| US-05 | As the owner, I want only me to be able to log in and publish, so that nobody else can change my blog. |
+| US-06 | As a visitor, I want to send Karim a message through a form, so that I can contact him without his phone number. |
+| US-07 | As a visitor on a phone, I want the pages to fit my screen, so that I can read without zooming. |
+
+At least one criterion per story, in Given / When / Then:
+
+| ID | Story | Given | When | Then |
+| --- | --- | --- | --- | --- |
+| AC-01 | US-01 | a visitor opens the about me page | the page loads | they see my name, Information Systems at KBTU, 3rd year, Lyceum No. 71 and my interests (chess, films, music, reading) |
+| AC-02 | US-02 | three published posts with different dates | a visitor opens the home page | the posts are newest first and each one starts with a date line like Sunday, December 6th, 2026 · 8:13pm |
+| AC-03 | US-03 | a visitor is on a post page in English | they click ҚАЗ in the language switch | the same post page opens in Kazakh, the html tag has lang=kk, and the choice stays on the next page |
+| AC-04 | US-04 | the owner is logged in and opens the editor | they type <b>Hi everybody</b> in the text field | the preview shows Hi everybody in bold at once, and after Publish the post is on the home page |
+| AC-05 | US-04 | the owner saves a post with a script tag and an onclick attribute | anyone opens that post | no script runs and the script tag and the onclick attribute are not in the page |
+| AC-06 | US-05 | a visitor who is not logged in | they open /admin/ or send a save request | they are sent to the login page and nothing is saved |
+| AC-07 | US-05 | 5 wrong passwords in a row | someone tries a 6th time, even with the right password | the login is blocked for 15 minutes with a message |
+| AC-08 | US-06 | the contact form with an empty message or a wrong e-mail | the visitor presses Send | an error message in the current language is shown and nothing is saved; with correct data a thank-you message is shown and the message is saved |
+| AC-09 | US-07 | a phone screen 375 px wide | the visitor opens any public page | there is no horizontal scroll and the menu button opens the menu |
+
+### 2.4 Backlog
+
+**Priority:** `must`, `should` or `could`. **Iteration:** 1, 2, … (at least two).
+
+| Item | Stories / requirements | Priority | Iteration | Status |
+| --- | --- | --- | --- | --- |
+| Page layout, shared header and footer, language files and switch | US-03, FR-05, NFR-07 | must | 1 | planned |
+| Blog feed and post page with the date line | US-02, FR-01, FR-02, FR-03 | must | 1 | planned |
+| About me page | US-01, FR-04 | must | 1 | planned |
+| Admin login with limit on wrong passwords, logout | US-05, FR-06, NFR-05 | must | 1 | planned |
+| Post editor with live preview, publish, edit, delete | US-04, FR-07 | must | 1 | planned |
+| HTML sanitizer for posts | US-04, FR-08, NFR-05 | must | 1 | planned |
+| Mobile layout and menu button | US-07, NFR-01 | must | 1 | planned |
+| Contact form with validation and messages in admin | US-06, FR-10 | should | 2 | planned |
+| Privacy page and 404 page | FR-11, FR-12, NFR-04 | should | 2 | planned |
+| Post text in three languages with a fallback note | US-03, FR-09 | should | 2 | planned |
+| Deploy to InfinityFree with HTTPS, tests on the live site | NFR-05, NFR-06 | must | 2 | planned |
+| Dark theme | NFR-02 | could | 3 | planned |
+
+### 2.5 Checkpoints
+
+The commit you pushed for each checkpoint, and what changed since the previous one. *Questions asked*
+is optional: a question you asked me, and the answer, if any.
+
+| Checkpoint | Date | Commit | Questions asked | What changed |
+| --- | --- | --- | --- | --- |
+| CP1 Requirements | | | | |
+| CP2 Design | | | | |
+| CP3 Prototype | | | | |
+| CP4 Quality | | | | |
+| CP5 Launch | | | | |
+
+---
+
+## 3. Task 2 — content, privacy and ethics
+
+### 3.1 Content inventory
+
+Every page section, photograph, icon, certificate or external item. **kk / ru / en:** `yes` when that
+language version exists (`n/a` for an image without text).
+
+| Item | kk | ru | en | Source and owner | Licence or permission |
+| --- | --- | --- | --- | --- | --- |
+| About me text | yes | yes | yes | Written by me (Karim Aliyev) | My own text |
+| Blog posts | yes | yes | yes | Written by me (Karim Aliyev) | My own text |
+| Interface texts (menu, buttons, messages) | yes | yes | yes | Drafted with Claude Code, checked and owned by me | My own text |
+| Contact e-mail karimaliyev@proton.me | yes | yes | yes | My own e-mail for contact | My decision to publish it |
+| Privacy statement | yes | yes | yes | Written by me | My own text |
+| Site icon (favicon, simple letter K in SVG) | n/a | n/a | n/a | Made in this project | My own |
+| Fonts | n/a | n/a | n/a | System fonts of the visitor's device, nothing downloaded | No licence needed |
+
+### 3.2 Personal details
+
+**Decision:** `public`, `private` (behind real authentication) or `omitted`. At least one `omitted`.
+
+| Detail | Decision | Why |
+| --- | --- | --- |
+| Full name | public | People need to know whose blog it is. |
+| University, major and year (KBTU, Information Systems, 3rd year) | public | It is the main fact about me now and it is not secret. |
+| School (Lyceum No. 71, physics and maths) | public | It is past education and it does not show where I live. |
+| Interests (chess, films, music, reading) | public | It helps people know me. |
+| E-mail karimaliyev@proton.me | public | I want people to contact me. It is a separate mail box, not my phone. |
+| Student ID | omitted | The course forbids it, and it is a private identifier. |
+| Phone number | omitted | Not needed, the form and the e-mail are enough. |
+| Home address and city | omitted | It is private and not needed. |
+| Grades and documents | omitted | The course forbids them and they are private. |
+| Date of birth | omitted | Not needed, it can help identity theft. |
+| Photo of me | omitted | I do not want to publish a photo now. |
+| Group code | omitted | Not needed for visitors. |
+
+### 3.3 Privacy and ethical risks
+
+| Risk | What could go wrong on my site | What I did about it |
+| --- | --- | --- |
+| Oversharing | I write too much about my life in a post, for example where I am now or my daily plan. | I decided what is public in 3.2 before writing code. Before I publish a post I read it again and check it against 3.2. No photos of me. |
+| Copyright | A template, image or font that I do not have the right to use. | No template, no stock images, only system fonts and an icon made here. If I add an image in a post, it is mine or has a free licence and I write the source. |
+| False claims | The AI writes that I won a prize or did a project that I did not do. | I check every sentence about me. The site shows only the facts from 3.2. Fake facts from the AI are removed (see 5.2). |
+| Bias in generated text | AI text or translation sounds too boastful, or one language sounds worse or different than the others. | I read all three languages myself and keep the same meaning and the same simple style in each. |
+| Account security | Someone gets my InfinityFree, e-mail or admin password and changes the site. | Long unique passwords for InfinityFree and the admin area. The admin password is only a hash in config.php, and config.php is not in git. The login is blocked after 5 wrong tries. |
+
+### 3.4 Contact method
+
+<!-- The method, and why it exposes no unnecessary personal data. Write below this line -->
+
+There is a contact form and my e-mail karimaliyev@proton.me. The form asks only for a name, an e-mail and a message, and the messages are saved in the database and only I can read them in the admin area. The e-mail is a separate mail box for contact. My phone number and address are not on the site, so a visitor can write to me but cannot learn where I live or call me.
+
+---
+
+## 4. Task 3 — software design and UML
+
+### 4.1 Sitemap and wireframes
+
+```text
+(paste here)
+```
+
+| Wireframe | File in `design/` |
+| --- | --- |
+| Desktop | |
+| Mobile | |
+
+### 4.2 Diagrams
+
+| Diagram | Kind | File in `design/` |
+| --- | --- | --- |
+| Behaviour | use-case or sequence | |
+| Structure | component or class | |
+
+### 4.3 Architecture
+
+| | |
+| --- | --- |
+| Page or component structure | |
+| Navigation | |
+| Language switching | |
+| Storage | |
+
+### 4.4 Design decisions
+
+At least two.
+
+| # | Decision | Alternative considered | Trade-off |
+| --- | --- | --- | --- |
+| 1 | | | |
+| 2 | | | |
+
+### 4.5 Reused components
+
+A template, a CSS framework, an icon set, a font, a library. Write `none` in the first cell if there
+is none.
+
+| Component | Where it is used | Licence |
+| --- | --- | --- |
+| | | |
+
+---
+
+## 5. Task 4 — vibe-coded implementation
+
+### 5.1 The first version
+
+**First usable output, committed unchanged:** (the commit hash)
+
+The exact initial prompt:
+
+```text
+(paste here)
+```
+
+### 5.2 Clean-up of the generated code
+
+What you looked for, and what you found and removed. `none found` is a result when you say how you
+looked.
+
+| Looked for | What I found and removed |
+| --- | --- |
+| Unused code | |
+| Placeholder text | |
+| Fabricated claims | |
+| Exposed secrets | |
+| Unnecessary packages | |
+
+---
+
+## 6. Task 5 — the three-language experience
+
+### 6.1 Essential elements in every language
+
+At least eight rows. **Kind:** `navigation`, `button`, `validation`, `metadata` or `content`: the
+first four each at least once. Use the columns of your three languages.
+
+| Element | Kind | Kazakh | Russian | English |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+
+### 6.2 Review and encoding
+
+| | |
+| --- | --- |
+| How I reviewed the translations (and which tools assisted) | |
+| How the switch keeps the visitor on the same page | |
+| `lang` attribute per language | |
+| UTF-8 and Kazakh letters checked on the deployed site | |
+
+---
+
+## 7. Task 6 — testing, security and quality
+
+### 7.1 Traceability
+
+Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
+
+| Criterion | Requirement(s) | Test(s) | Result |
+| --- | --- | --- | --- |
+| AC-01 | | | |
+| AC-02 | | | |
+| AC-03 | | | |
+| AC-04 | | | |
+| AC-05 | | | |
+| AC-06 | | | |
+
+### 7.2 Executed tests
+
+At least 12. **Category:** navigation, language switching, responsive layout, links, forms,
+accessibility, browser compatibility, error handling, deployed-site: all nine at least once.
+**Result:** `PASS` or `FAIL`, as observed.
+
+| ID | Category | Steps | Expected | Observed | Result | Environment |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-01 | | | | | | |
+| T-02 | | | | | | |
+| T-03 | | | | | | |
+| T-04 | | | | | | |
+| T-05 | | | | | | |
+| T-06 | | | | | | |
+| T-07 | | | | | | |
+| T-08 | | | | | | |
+| T-09 | | | | | | |
+| T-10 | | | | | | |
+| T-11 | | | | | | |
+| T-12 | | | | | | |
+
+### 7.3 Automated checks
+
+The tool, what it checked, and its real output or score.
+
+| Tool | What it checked | Result |
+| --- | --- | --- |
+| | | |
+
+```text
+(paste here)
+```
+
+### 7.4 Manual user test
+
+With at least one other person. Their role, not their name.
+
+| Tester (role) | What they tried | What they found | What I corrected |
+| --- | --- | --- | --- |
+| | | | |
+
+### 7.5 Security and dependability
+
+| Area | Status | Evidence |
+| --- | --- | --- |
+| HTTPS | | |
+| Input validation | | |
+| Secret handling | | |
+| Authentication (`none`, or the threat model) | | |
+| Graceful failure | | |
+| Backup of source files | | |
+
+---
+
+## 8. Task 7 — AI workflow and agentic review
+
+### 8.1 Context engineering
+
+What the assistant received, instead of a vague prompt.
+
+| Context | How I gave it |
+| --- | --- |
+| Requirements | |
+| Repository map | |
+| Constraints | |
+| Relevant files | |
+
+### 8.2 The agentic review
+
+The prompt you sent the reviewing agent, exactly. It reviews the code against your requirements,
+security, accessibility and maintainability.
+
+```text
+(paste here)
+```
+
+### 8.3 Suggestions and decisions
+
+At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `rejected`.
+
+| # | Suggestion | Decision | Reason | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+| 5 | | | | |
+
+---
+
+## 9. Task 8 — deployment and launch
+
+### 9.1 Launch record
+
+| | |
+| --- | --- |
+| Public URL (https://…) | |
+| Final commit | |
+| Release tag | |
+| Launch date | |
+| Hosting limitations | |
+| Known limitations | |
+
+### 9.2 Checks on the deployed site
+
+**Result:** `PASS` or `FAIL`, on the public URL.
+
+| Check | Result | Note |
+| --- | --- | --- |
+| Every language | | |
+| Every navigation path | | |
+| Every asset (images, fonts, styles) | | |
+| Every form | | |
+| Mobile layout | | |
+
+### 9.3 Checks I am keeping as FAIL or ERROR
+
+Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run is clean.
+
+| Check | Why it stays |
+| --- | --- |
+| | |
+
+---
+
+## 10. Reflection
+
+<!-- 400-600 words, in your own words, without the assistant: what changed from the first prompt to
+     launch, what you verified, the remaining limitations, and the next improvement.
+     Worthless: "Vibe coding was fun and the AI built my website quickly."
+     Worth everything: "The first output had one HTML file per language, three copies of every
+     section; T-04 failed when I changed my major in one of them. Moving the texts into
+     lang/kk.json, ru.json and en.json made ..." -->
+
+<!-- Write your reflection below this line -->
