@@ -145,6 +145,7 @@ language version exists (`n/a` for an image without text).
 | --- | --- | --- | --- | --- | --- |
 | About me text | yes | yes | yes | Written by me (Karim Aliyev) | My own text |
 | Blog posts | no | yes | yes | Written by me (Karim Aliyev) in English or Russian, not translated (decision 5 in 4.4). The first three posts (6 to 7 December) were drafted by Claude Code at my request about true events of the launch night, and I published them | My own text and Claude drafts I accepted |
+| Two made-up funny stories (20 and 27 November: chess openings as breakfasts, a film rating algorithm) | no | no | yes | Written by Claude Code at my request, in the style of a night diary. Each ends with the line A made-up story, written for fun. | Claude drafts I accepted, marked as fiction on the page |
 | Interface texts (menu, buttons, messages) | yes | yes | yes | Drafted with Claude Code, checked and owned by me | My own text |
 | Contact e-mail karimaliyev@proton.me | yes | yes | yes | My own e-mail for contact | My decision to publish it |
 | Privacy statement | yes | yes | yes | Written by me | My own text |
@@ -176,7 +177,7 @@ language version exists (`n/a` for an image without text).
 | --- | --- | --- |
 | Oversharing | I write too much about my life in a post, for example where I am now or my daily plan. | I decided what is public in 3.2 before writing code. Before I publish a post I read it again and check it against 3.2. No photos of me. |
 | Copyright | A template, image or font that I do not have the right to use. | No template, no stock images, only system fonts and an icon made here. If I add an image in a post, it is mine or has a free licence and I write the source. |
-| False claims | The AI writes that I won a prize or did a project that I did not do. | I check every sentence about me. The site shows only the facts from 3.2. Fake facts from the AI are removed (see 5.2). |
+| False claims | The AI writes that I won a prize or did a project that I did not do. | I check every sentence about me. The site shows only the facts from 3.2. Fake facts from the AI are removed (see 5.2). Two funny stories in the blog are not true, so each one says on the page that it is a made-up story. |
 | Bias in generated text | AI text or translation sounds too boastful, or one language sounds worse or different than the others. | I read all three languages myself and keep the same meaning and the same simple style in each. |
 | Account security | Someone gets my InfinityFree, e-mail or admin password and changes the site. | Long unique passwords for InfinityFree and the admin area. The admin password is only a hash in config.php, and config.php is not in git. The login is blocked after 5 wrong tries. |
 
