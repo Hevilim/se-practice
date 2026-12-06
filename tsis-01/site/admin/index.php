@@ -54,38 +54,28 @@ page_header([
   <?php if ($allPosts === []): ?>
     <p><?= e(t('dash.no_posts')) ?></p>
   <?php else: ?>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col"><?= e(t('dash.col_title')) ?></th>
-            <th scope="col"><?= e(t('dash.col_status')) ?></th>
-            <th scope="col"><?= e(t('dash.col_date')) ?></th>
-            <th scope="col"><?= e(t('dash.col_actions')) ?></th>
-          </tr>
-        </thead>
-        <tbody>
-          <?php foreach ($allPosts as $post): ?>
-            <?php
-            $id = (int) $post['id'];
-            $isPublished = $post['status'] === PostRepository::PUBLISHED;
-            ?>
-            <tr>
-              <td><?= e(excerpt(Sanitizer::clean((string) $post['body']), 60)) ?></td>
-              <td><span class="badge <?= $isPublished ? 'badge-published' : 'badge-draft' ?>"><?= e(t($isPublished ? 'status.published' : 'status.draft')) ?></span></td>
-              <td><?= e(DateFormatter::postLine((string) $post['published_at'])) ?></td>
-              <td class="actions">
-                <a href="<?= e(url('admin/edit.php', ['id' => $id])) ?>"><?= e(t('dash.edit')) ?></a>
-                <?php if ($isPublished): ?>
-                  <a href="<?= e(url('post.php', ['id' => $id])) ?>"><?= e(t('dash.view')) ?></a>
-                <?php endif; ?>
-                <a href="<?= e(url('admin/edit.php', ['id' => $id, 'delete' => '1'])) ?>"><?= e(t('dash.delete')) ?></a>
-              </td>
-            </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
-    </div>
+    <ul class="post-list">
+      <?php foreach ($allPosts as $post): ?>
+        <?php
+        $id = (int) $post['id'];
+        $isPublished = $post['status'] === PostRepository::PUBLISHED;
+        ?>
+        <li class="post-row">
+          <div class="post-row-head">
+            <span class="post-row-date"><?= e(DateFormatter::postLine((string) $post['published_at'])) ?></span>
+            <span class="badge <?= $isPublished ? 'badge-published' : 'badge-draft' ?>"><?= e(t($isPublished ? 'status.published' : 'status.draft')) ?></span>
+          </div>
+          <p class="post-row-text"><?= e(excerpt(Sanitizer::clean((string) $post['body']), 140)) ?></p>
+          <p class="post-row-actions">
+            <a href="<?= e(url('admin/edit.php', ['id' => $id])) ?>"><?= e(t('dash.edit')) ?></a>
+            <?php if ($isPublished): ?>
+              <a href="<?= e(url('post.php', ['id' => $id])) ?>"><?= e(t('dash.view')) ?></a>
+            <?php endif; ?>
+            <a class="danger-link" href="<?= e(url('admin/edit.php', ['id' => $id, 'delete' => '1'])) ?>"><?= e(t('dash.delete')) ?></a>
+          </p>
+        </li>
+      <?php endforeach; ?>
+    </ul>
   <?php endif; ?>
 </section>
 

@@ -27,6 +27,7 @@ page_header([
     'active' => 'blog',
 ]);
 ?>
+<h1 class="visually-hidden"><?= e(t('site.name')) ?></h1>
 <div class="layout-home">
   <?php /* About first: on phones it is shown before the posts (owner's wish); on desktop CSS puts it on the right. */ ?>
   <aside class="about-card" aria-labelledby="about-heading">
@@ -43,7 +44,7 @@ page_header([
     <p><a href="<?= e(url('about.php')) ?>"><?= e(t('aside.more')) ?></a></p>
   </aside>
   <section class="feed" aria-labelledby="feed-heading">
-    <h1 id="feed-heading"><?= e(t('home.heading')) ?></h1>
+    <h2 id="feed-heading" class="feed-heading"><?= e(t('home.heading')) ?></h2>
 
     <?php if ($posts === []): ?>
       <p class="empty"><?= e(t('home.empty')) ?></p>

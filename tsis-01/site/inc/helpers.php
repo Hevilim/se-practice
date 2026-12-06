@@ -216,6 +216,8 @@ function session_expired(?bool $set = null): bool
 /** Text excerpt of sanitized post HTML, for meta descriptions. */
 function excerpt(string $html, int $max = 160): string
 {
+    // A space where a block ends, so "<h3>Title</h3><p>Text" does not become "TitleText".
+    $html = (string) preg_replace('#<(br|/p|/li|/h3|/blockquote|/pre|/ul|/ol)\b[^>]*>#i', ' ', $html);
     $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $text = trim((string) preg_replace('/\s+/u', ' ', $text));
     return str_cut($text, $max);

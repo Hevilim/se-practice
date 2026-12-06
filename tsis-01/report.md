@@ -105,19 +105,19 @@ At least one criterion per story, in Given / When / Then:
 
 | Item | Stories / requirements | Priority | Iteration | Status |
 | --- | --- | --- | --- | --- |
-| Page layout, shared header and footer, language files and switch | US-03, FR-05, NFR-07 | must | 1 | planned |
-| Blog feed and post page with the date line | US-02, FR-01, FR-02, FR-03 | must | 1 | planned |
-| About me page | US-01, FR-04 | must | 1 | planned |
-| Admin login with limit on wrong passwords, logout | US-05, FR-06, NFR-05 | must | 1 | planned |
-| Post editor with live preview, publish, edit, delete | US-04, FR-07 | must | 1 | planned |
-| HTML sanitizer for posts | US-04, FR-08, NFR-05 | must | 1 | planned |
-| Mobile layout and menu button | US-07, NFR-01 | must | 1 | planned |
-| Contact form with validation and messages in admin | US-06, FR-10 | should | 2 | planned |
-| Privacy page and 404 page | FR-11, FR-12, NFR-04 | should | 2 | planned |
-| Post as one text in any language, no title, automatic publish time | US-04, FR-07, FR-09 | should | 2 | planned |
-| Deploy to InfinityFree with HTTPS, tests on the live site | NFR-05, NFR-06 | must | 2 | planned |
-| Dark theme | NFR-02 | could | 3 | planned |
-| Pages in the feed (10 posts per page) | US-02, FR-01 | could | 3 | planned |
+| Page layout, shared header and footer, language files and switch | US-03, FR-05, NFR-07 | must | 1 | done |
+| Blog feed and post page with the date line | US-02, FR-01, FR-02, FR-03 | must | 1 | done |
+| About me page | US-01, FR-04 | must | 1 | done |
+| Admin login with limit on wrong passwords, logout | US-05, FR-06, NFR-05 | must | 1 | done |
+| Post editor with live preview, publish, edit, delete | US-04, FR-07 | must | 1 | done |
+| HTML sanitizer for posts | US-04, FR-08, NFR-05 | must | 1 | done |
+| Mobile layout and menu button | US-07, NFR-01 | must | 1 | done |
+| Contact form with validation and messages in admin | US-06, FR-10 | should | 2 | done |
+| Privacy page and 404 page | FR-11, FR-12, NFR-04 | should | 2 | done |
+| Post as one text in any language, no title, automatic publish time | US-04, FR-07, FR-09 | should | 2 | done |
+| Deploy to InfinityFree with HTTPS, tests on the live site | NFR-05, NFR-06 | must | 2 | done (Lighthouse not run yet) |
+| Dark theme | NFR-02 | could | 3 | done (follows the system setting) |
+| Pages in the feed (10 posts per page) | US-02, FR-01 | could | 3 | done |
 
 ### 2.5 Checkpoints
 
@@ -129,7 +129,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP1 Requirements | 2026-12-06 | 6879d56 | none | The first baseline: 12 FR, 7 NFR, 7 user stories, 9 acceptance criteria, the backlog in 3 iterations, the content inventory, the privacy decisions, the risks and the contact method. |
 | CP2 Design | 2026-12-06 | 7be26ec | none | Added the sitemap, desktop and mobile wireframes, a use-case, a sequence and a component diagram, the architecture and 4 design decisions. After the AI review of the requirements (Exchange 1) I made FR-02, FR-05, FR-07 to FR-10 and NFR-05 clearer, added NFR-08 and AC-10 to AC-12. No ID was renumbered. |
 | CP3 Prototype | 2026-12-07 | 5da95f0 | none | The first AI output (d7f2d7f) ran locally with php -S. I cleaned it up, made the post title optional, fixed 19 translations after a second AI check, added the year 2024 to my study text, and changed the Kazakh date order in FR-02. The site was uploaded to InfinityFree and the MySQL tables were created. Risks I saw: the login limit, the host time zone and the InfinityFree bot check. |
-| CP4 Quality | | | | |
+| CP4 Quality | 2026-12-07 | e59dadf | none | Agentic review with 23 findings and my decisions, fixes for the login limit and the time zone, a refactoring of the form errors, posts changed to one text with no title and automatic time (my decision), About me above the posts on phones, 13 tests on the local and the live site, automated checks, six AI exchanges, screenshots. |
 | CP5 Launch | | | | |
 
 ---
@@ -367,6 +367,7 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-11 | forms | Admin editor: type <b>Hi everybody</b>; save a draft, then publish it a minute later; publish three posts one minute apart. | Live preview bold at once; the time is set at publishing, not at the draft; posts newest first. | Preview showed bold Hi everybody while typing; the draft at 19:23 got 19:24 when published; the feed showed 12:57am, 12:56am, 12:55am in this order. | PASS | local, php -S 127.0.0.1:8000 with SQLite, curl, macOS, Chrome |
 | T-12 | error handling | Login: 5 wrong passwords, then the right one; logged out GET /admin/; log in, log out, open /admin/; open a draft address. | Blocked after 5, also with the right password; /admin/ goes to login; after logout login page; draft gives 404. | Try 5 and 6 showed the block for 15 min (the 6th had the right password); 302 to login.php; after logout 302 to login.php; the draft gave 404 and was not on home. | PASS | local, php -S 127.0.0.1:8000 with SQLite, curl, macOS |
 | T-13 | accessibility | Keyboard only on the live home page at 500 px: Tab to the menu button, Enter, Tab through the menu and the language switch. | Focus is visible and the menu opens and closes with the keyboard. | Tab 1 = skip link, then the logo, then the menu button (focus outline 3 px solid); Enter opened the menu (aria-expanded true), Tab went to Blog, Esc closed it and focus went back to the button. | PASS | deployed https://karim.lovestoblog.com, Chrome on macOS |
+| T-14 | responsive layout | Headless Chrome screenshots of all 10 pages (6 public, 4 admin) at 375 and 1280 px, light and dark theme (40 pictures), plus 360 px in Kazakh with the menu open and the contact form with errors; I looked at every picture. | No horizontal scroll, footer at the bottom, header in one row, admin posts readable on a phone. | First run: home and editor were 1009 px wide on a phone (long code and words), the footer stood in the middle of short pages, the admin table was cut on phones, the excerpt joined words (postThis), the admin header and the Kazakh header took two rows. After the fixes in the CP4 commit all 40 pictures had no horizontal scroll and none of these problems. | PASS | local, php -S, headless Chrome 375/360/1280 px |
 
 ### 7.3 Automated checks
 

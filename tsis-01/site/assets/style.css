@@ -57,7 +57,13 @@ body {
   color: var(--text);
   background: var(--bg);
   overflow-wrap: break-word;
+  /* The footer always sits at the bottom of the window, also on short pages. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
+.site-header, .site-footer { flex: 0 0 auto; }
 
 a { color: var(--accent); text-underline-offset: 0.15em; }
 a:hover { text-decoration-thickness: 2px; }
@@ -142,6 +148,12 @@ img { max-width: 100%; height: auto; }
 
 /* Phones with JavaScript: the menu is a button (NFR-01, AC-09). */
 @media (max-width: 759px) {
+  .brand-suffix { display: none; }
+  /* One row on small phones: brand, language switch and menu button (360 px wide, all languages). */
+  .header-inner { flex-wrap: wrap; gap: 4px 6px; }
+  .brand { flex: 1 1 0; min-width: 0; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lang-switch a { min-width: 34px; padding: 8px 2px; font-size: 0.85rem; }
+  .form-actions .btn { flex: 1 1 140px; }
   .js .menu-toggle { display: inline-flex; }
   .js .site-nav { display: none; }
   .js .site-nav.is-open { display: block; }
@@ -157,7 +169,7 @@ img { max-width: 100%; height: auto; }
 }
 
 /* ---- Main and footer -------------------------------------------------- */
-.main { padding-top: 28px; padding-bottom: 48px; min-height: 60vh; }
+.main { flex: 1 0 auto; width: 100%; padding-top: 28px; padding-bottom: 48px; }
 
 .site-footer { background: var(--surface); border-top: 1px solid var(--border); }
 .footer-inner {
@@ -168,6 +180,9 @@ img { max-width: 100%; height: auto; }
 
 /* ---- Home: feed + about card ------------------------------------------ */
 .layout-home { display: grid; gap: 32px; }
+.feed-heading { font-size: 1.9rem; margin: 0 0 0.75em; }
+/* Grid items may shrink below their content, so long code or words never widen the page. */
+.layout-home > *, .editor-layout > * { min-width: 0; }
 @media (min-width: 960px) {
   .layout-home { grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
   .about-card { position: sticky; top: 20px; grid-column: 2; grid-row: 1; }
@@ -193,6 +208,7 @@ img { max-width: 100%; height: auto; }
 .post-title a:hover { color: var(--accent); text-decoration: underline; }
 .single .post-title { font-size: 2rem; }
 
+.post-body { overflow-wrap: anywhere; }
 .post-body > :first-child { margin-top: 0; }
 .post-body > :last-child { margin-bottom: 0; }
 .post-body img { display: block; margin: 1em 0; border-radius: 6px; }
@@ -297,6 +313,16 @@ th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-botto
 tbody tr:last-child td { border-bottom: 0; }
 th { font-size: 0.92rem; color: var(--muted); }
 td.actions a { margin-right: 12px; white-space: nowrap; }
+
+/* Dashboard: one card per post, the same on phones and desktops. */
+.post-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.post-row { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.post-row:last-child { border-bottom: 0; }
+.post-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.post-row-date { font-weight: 700; }
+.post-row-text { margin: 6px 0 8px; color: var(--muted); overflow-wrap: anywhere; }
+.post-row-actions { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; }
+.post-row-actions a { display: inline-block; padding: 6px 0; }
 
 .badge { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 0.88rem; background: var(--chip); }
 .badge-published { background: var(--ok-bg); color: var(--ok); }

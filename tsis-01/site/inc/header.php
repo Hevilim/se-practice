@@ -9,6 +9,7 @@ defined('BLOG_ROOT') || exit;
 $isAdmin = !empty($page['admin']);
 $loggedIn = !empty($page['logged_in']);
 $siteName = t($isAdmin ? 'site.admin_name' : 'site.name');
+$brandSuffix = $isAdmin ? trim(substr($siteName, strlen(t('site.name')))) : ''; // " · Admin" part
 $pageTitle = (string) ($page['title'] ?? '');
 $fullTitle = $pageTitle !== '' ? $pageTitle . ' · ' . $siteName : $siteName;
 $active = (string) ($page['active'] ?? '');
@@ -31,7 +32,7 @@ $current = static fn (string $key): string => $key === $active ? ' aria-current=
 <a class="skip-link" href="#main"><?= e(t('skip_link')) ?></a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="<?= e(url($isAdmin && $loggedIn ? 'admin/' : '')) ?>"><?= e($siteName) ?></a>
+    <a class="brand" href="<?= e(url($isAdmin && $loggedIn ? 'admin/' : '')) ?>"><?= e(t('site.name')) ?><?php if ($brandSuffix !== ''): ?><span class="brand-suffix"> <?= e($brandSuffix) ?></span><?php endif; ?></a>
 
     <nav class="lang-switch" aria-label="<?= e(t('lang.switch_label')) ?>">
       <ul>

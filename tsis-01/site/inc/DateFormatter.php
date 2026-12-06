@@ -50,7 +50,8 @@ final class DateFormatter
             '{time24}' => $dt->format('H') . ':' . $minute,
             '{time12}' => $hour12 . ':' . $minute . ($hour < 12 ? $cfg['am'] : $cfg['pm']),
         ];
-        return strtr((string) $cfg['format'], $tokens);
+        // No line break around the dot: the time never sits alone on a new line.
+        return str_replace(' · ', "\u{00A0}·\u{00A0}", strtr((string) $cfg['format'], $tokens));
     }
 
     /** 1st, 2nd, 3rd, 4th ... 11th, 12th, 13th ... 21st. */
