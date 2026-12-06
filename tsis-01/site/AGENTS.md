@@ -69,7 +69,7 @@ Check these by hand before every release. IDs match `../context/requirements.md`
 | ID | How to check |
 | --- | --- |
 | AC-01 | `/about.php` shows Karim Aliyev, Information Systems, KBTU, 3rd year, Lyceum No. 71 and chess, films, music, reading. |
-| AC-02 | With 3 published posts on different dates, `/` lists them newest first, and each starts with a date line like `Sunday, December 6th, 2026 · 8:13pm` (kk: `6 желтоқсан 2026, жексенбі · 20:13`, ru: `воскресенье, 6 декабря 2026 · 20:13`). |
+| AC-02 | With 3 published posts on different dates, `/` lists them newest first, and each starts with a date line like `Sunday, December 6th, 2026 · 8:13pm` (kk: `2026 жылғы 6 желтоқсан, жексенбі · 20:13`, ru: `воскресенье, 6 декабря 2026 · 20:13`). |
 | AC-03 | On `/post.php?id=N` in English, clicking ҚАЗ opens the same post with `<html lang="kk">`, and the next page is still Kazakh (cookie `lang`, 1 year). |
 | AC-04 | In `/admin/edit.php`, typing `<b>Hi everybody</b>` shows bold text in the preview at once. After *Publish* the post is on `/`. |
 | AC-05 | A post saved with `<script>alert(1)</script><p onclick="x()">t</p><a href="javascript:x()">l</a>` has no script, no onclick and no javascript: link in the page source. |

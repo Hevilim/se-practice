@@ -1,7 +1,7 @@
 # TSIS #01 — Report: Vibe-Coded Personal Website
 
 **Name:** Karim Aliyev
-**Group:**
+**Group:** Mon 16:00 - 18:00
 **Date:** 2026-12-06
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
@@ -13,7 +13,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Vibe-coding platform and plan (`free` and its name) | |
+| Vibe-coding platform and plan (`free` and its name) | free Claude Code |
 | Assistant (tool) | Claude Code |
 | Exact model (with its version, or `not displayed`) | Claude Opus 5.5 |
 | Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | PHP 8 and MySQL, plain HTML, CSS and JavaScript. No CSS framework. |
@@ -42,7 +42,7 @@ At least 8 functional requirements:
 | ID | Functional requirement |
 | --- | --- |
 | FR-01 | The home page shows the blog feed, newest post first, and a short about me block. |
-| FR-02 | Every post in the feed and on its own page starts with a date and time line, like Sunday, December 6th, 2026 · 8:13pm, written in the current language. In Kazakh and Russian the date uses their own form, for example 6 желтоқсан 2026, жексенбі · 20:13 and воскресенье, 6 декабря 2026 · 20:13. The time is the publish time in Almaty time (UTC+5). |
+| FR-02 | Every post in the feed and on its own page starts with a date and time line, like Sunday, December 6th, 2026 · 8:13pm, written in the current language. In Kazakh and Russian the date uses their own form, for example 2026 жылғы 6 желтоқсан, жексенбі · 20:13 and воскресенье, 6 декабря 2026 · 20:13. The time is the publish time in Almaty time (UTC+5). |
 | FR-03 | Every post has its own page with a link back to the blog. |
 | FR-04 | The about me page shows my name, my study (Information Systems, 3rd year, KBTU), my school (Lyceum No. 71, physics and maths) and my interests. |
 | FR-05 | Every page has a language switch for Kazakh, Russian and English. It opens the same page in the new language and remembers the choice in a cookie for one year. |
@@ -127,7 +127,7 @@ is optional: a question you asked me, and the answer, if any.
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
 | CP1 Requirements | 2026-12-06 | 6879d56 | none | The first baseline: 12 FR, 7 NFR, 7 user stories, 9 acceptance criteria, the backlog in 3 iterations, the content inventory, the privacy decisions, the risks and the contact method. |
-| CP2 Design | | | | |
+| CP2 Design | 2026-12-06 | 7be26ec | none | Added the sitemap, desktop and mobile wireframes, a use-case, a sequence and a component diagram, the architecture and 4 design decisions. After the AI review of the requirements (Exchange 1) I made FR-02, FR-05, FR-07 to FR-10 and NFR-05 clearer, added NFR-08 and AC-10 to AC-12. No ID was renumbered. |
 | CP3 Prototype | | | | |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
@@ -255,13 +255,23 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** d7f2d7f
 
 The exact initial prompt:
 
 ```text
-(paste here)
+Build the first version of my personal blog website into the folder site/ in this directory. Read context/requirements.md (my FR, NFR, user stories and acceptance criteria), context/design.md (sitemap, architecture, design decisions) and the diagrams and wireframes in context/ before you write code, and follow them.
+
+Facts about me (use only these, do not invent anything else about me): Karim Aliyev; KBTU (Kazakh-British Technical University), Information Systems, 3rd year; school: Lyceum No. 71 with a physics and maths focus; interests: chess, films, music, reading (articles and books); contact e-mail karimaliyev@proton.me. No photo, no phone, no address, no student ID, no grades.
+
+Stack and constraints: PHP 8 and MySQL on free InfinityFree hosting, plain HTML, CSS and JavaScript, no framework, no Composer, no npm, no build step, no CDN, system fonts only. Use PDO with prepared statements. The database DSN comes from config.php so that I can use SQLite locally and MySQL on the host; write SQL that works on both, and give a schema file for MySQL (utf8mb4) and one for SQLite. Put config.example.php in the repo and add config.php to .gitignore. Admin password only as a password_hash() in config.php. Time zone Asia/Almaty.
+
+Structure: one PHP file per page (index.php, post.php, about.php, contact.php, privacy.php, 404.php, admin/login.php, admin/index.php, admin/edit.php, admin/logout.php), shared code in inc/ (bootstrap.php, header.php, footer.php, i18n, Auth, Csrf, Sanitizer, PostRepository, MessageRepository, DateFormatter), texts in lang/kk.php, lang/ru.php, lang/en.php, assets in assets/ (style.css, editor.js, nav.js). Every UI string, validation message, button and the page titles and meta descriptions in all three languages. The post date line in the style "Sunday, December 6th, 2026 · 8:13pm" for English and the native forms for Kazakh and Russian, with month and day names in the language files (do not depend on the intl extension). The admin editor has a live preview that updates while typing, using the same tag allow-list as the server. Protect inc/, lang/, sql/ and config.php from direct web access with .htaccess.
+
+Also write site/README.md (what it is, how to run locally with php -S, how to deploy to InfinityFree, licences) and site/AGENTS.md (scope, commands, conventions, acceptance criteria). When you finish, list the files you made and anything you could not do.
 ```
+
+It was sent to a new Claude Code chat (claude -p) in a folder with context/requirements.md, context/design.md and the files from design/. The full answer is Exchange 2 in ai-evidence.md.
 
 ### 5.2 Clean-up of the generated code
 
@@ -270,11 +280,11 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | I searched every function in inc/helpers.php and every class method in inc/ with grep for a call. All of them are used. router.php is only for php -S on my computer: it stops with 404 on the host, and I do not upload it. The translation key validation.title_missing became unused when I made the title optional, so I removed it from the three language files. |
+| Placeholder text | I searched site/ with grep for lorem, John Doe, TODO, FIXME and example.com and read all pages in the browser. None found. |
+| Fabricated claims | I read the about, home and privacy texts in all three languages and compared them with section 3.2. Nothing was invented. I checked the privacy page against the code: the language cookie is kept one year (COOKIE_SECONDS), failed logins one day (Auth.php purge after 86400 seconds), the session 30 minutes. One true fact was missing (I started in 2024), I added it. |
+| Exposed secrets | config.php is in site/.gitignore and is not in git. config.example.php has an empty admin hash and no real database password. git grep for password hashes finds only the example in README.md. The checker W2 found no key-like strings. |
+| Unnecessary packages | None found: there is no Composer, no npm, no CDN and no web font. The site uses only PHP extensions that InfinityFree has (PDO, pdo_mysql, dom, mbstring). |
 
 ---
 

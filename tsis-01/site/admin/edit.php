@@ -83,14 +83,13 @@ if ($isPost && $action === 'save') {
             }
             $cleanBody = Sanitizer::clean($body); // FR-08: clean before saving
             $hasTitle = $title !== '';
-            $hasBody = trim(strip_tags($cleanBody, '<img>')) !== '';
+            $hasBody = trim(strip_tags($cleanBody, ['img'])) !== '';
             if (!$hasTitle && !$hasBody) {
                 continue; // this language version is simply not written
             }
             $anyLanguage = true;
-            if (!$hasTitle) {
-                $errors['title_' . $code] = t('validation.title_missing', ['lang' => $name]);
-            } elseif (str_length($title) > TITLE_MAX) {
+            // The title is optional: a post can be only the date line and the text, like a diary.
+            if ($hasTitle && str_length($title) > TITLE_MAX) {
                 $errors['title_' . $code] = t('validation.title_too_long', ['lang' => $name]);
             }
             if (!$hasBody) {

@@ -105,7 +105,7 @@ final class PostRepository
     }
 
     /**
-     * FR-09: the language version to show. A version exists when it has a title.
+     * FR-09: the language version to show. A version exists when it has a title or a text.
      * If the current language is missing, the first existing one in the order en, ru, kk is used.
      *
      * @return array{lang: string, title: string, body: string, fallback: bool, available: list<string>}
@@ -114,7 +114,7 @@ final class PostRepository
     {
         $available = [];
         foreach (I18n::FALLBACK_ORDER as $code) {
-            if (trim((string) ($post['title_' . $code] ?? '')) !== '') {
+            if (trim((string) ($post['title_' . $code] ?? '')) !== '' || trim((string) ($post['body_' . $code] ?? '')) !== '') {
                 $available[] = $code;
             }
         }

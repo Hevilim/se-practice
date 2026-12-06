@@ -16,7 +16,7 @@ $version = PostRepository::version($post, lang());
 $description = excerpt(Sanitizer::clean($version['body']));
 
 page_header([
-    'title' => $version['title'],
+    'title' => $version['title'] !== '' ? $version['title'] : DateFormatter::postLine((string) $post['published_at']),
     'description' => $description !== '' ? $description : t('post.description'),
     'active' => 'blog',
 ]);

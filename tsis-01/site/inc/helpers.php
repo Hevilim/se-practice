@@ -264,19 +264,31 @@ function render_post(array $post, bool $single): void
     $headingTag = $single ? 'h1' : 'h2';
     $titleId = 'post-title-' . $id;
     $body = Sanitizer::clean($version['body']);
+    $time = '<time datetime="' . e(DateFormatter::iso((string) $post['published_at'])) . '">'
+        . e(DateFormatter::postLine((string) $post['published_at'])) . '</time>';
+    $link = e(url('post.php', ['id' => $id]));
+    $hasTitle = $version['title'] !== '';
     ?>
     <article class="post-card" aria-labelledby="<?= e($titleId) ?>">
-        <p class="post-date"><time datetime="<?= e(DateFormatter::iso((string) $post['published_at'])) ?>"><?= e(DateFormatter::postLine((string) $post['published_at'])) ?></time></p>
+        <?php if ($hasTitle): ?>
+            <p class="post-date"><?= $time ?></p>
+        <?php else: /* no title: the date line is the heading and the link, like a diary */ ?>
+            <<?= $headingTag ?> id="<?= e($titleId) ?>" class="post-date post-date-heading">
+                <?= $single ? $time : '<a href="' . $link . '">' . $time . '</a>' ?>
+            </<?= $headingTag ?>>
+        <?php endif; ?>
         <?php if ($version['fallback']): ?>
             <p class="note"><?= e(PostRepository::fallbackNote($version['available'])) ?></p>
         <?php endif; ?>
+        <?php if ($hasTitle): ?>
         <<?= $headingTag ?> id="<?= e($titleId) ?>" class="post-title" lang="<?= e($version['lang']) ?>">
             <?php if ($single): ?>
                 <?= e($version['title']) ?>
             <?php else: ?>
-                <a href="<?= e(url('post.php', ['id' => $id])) ?>"><?= e($version['title']) ?></a>
+                <a href="<?= $link ?>"><?= e($version['title']) ?></a>
             <?php endif; ?>
         </<?= $headingTag ?>>
+        <?php endif; ?>
         <div class="post-body" lang="<?= e($version['lang']) ?>"><?= $body /* sanitized by Sanitizer::clean */ ?></div>
     </article>
     <?php
