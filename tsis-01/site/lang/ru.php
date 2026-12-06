@@ -95,6 +95,7 @@ return [
     'validation.message_length' => 'Сообщение должно содержать от 10 до 2000 символов.',
     'validation.body_missing' => 'Текст пустой.',
     'validation.body_too_long' => 'Текст слишком длинный.',
+    'validation.date_invalid' => 'Введите правильные дату и время.',
     'validation.img_alt_missing' => 'У каждой картинки должен быть короткий alt-текст, например <img src="..." alt="Моя шахматная доска">.',
 
     // ---- Конфиденциальность (FR-11) ------------------------------------------
@@ -176,6 +177,7 @@ return [
     'edit.title_edit' => 'Редактирование записи',
     'edit.description' => 'Редактор записи с живым предпросмотром.',
     'edit.body' => 'Текст в HTML',
+    'edit.published_at' => 'Дата и время (Алматы)',
     'edit.allowed_help' => 'Разрешённые теги: {tags}. Ссылки: только http, https и mailto. Картинки: только https, добавляйте текст alt.',
     'edit.status_now' => 'Статус: {status}',
     'edit.save_draft' => 'Сохранить черновик',

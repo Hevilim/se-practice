@@ -62,19 +62,14 @@ final class PostRepository
     }
 
     /**
-     * Insert ($id null) or update a post. $body is already sanitized.
-     * The time is never typed by the owner: published_at becomes "now" when the post is
-     * published for the first time (a new post, or a draft that is published). After that it stays.
+     * Insert ($existing null) or update a post. $body is already sanitized,
+     * $publishedAt is the UTC time the owner chose in the editor (FR-02, FR-07).
      * Returns the post id.
      */
-    public function save(string $status, string $body, ?array $existing = null): int
+    public function save(string $status, string $body, string $publishedAt, ?array $existing = null): int
     {
         $status = $status === self::PUBLISHED ? self::PUBLISHED : self::DRAFT;
         $now = utc_now();
-        $firstPublish = $status === self::PUBLISHED
-            && ($existing === null || $existing['status'] !== self::PUBLISHED);
-        $publishedAt = $firstPublish || $existing === null ? $now : (string) $existing['published_at'];
-
         if ($existing === null) {
             $stmt = $this->db->prepare(
                 'INSERT INTO posts (status, published_at, body, created_at, updated_at) '

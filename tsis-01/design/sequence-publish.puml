@@ -19,14 +19,14 @@ end
 
 == Publishing ==
 Owner -> Browser : click "Publish"
-Browser -> Edit : POST /admin/edit.php\n(body, status=published, csrf_token)\nno title, no time field
+Browser -> Edit : POST /admin/edit.php\n(published_at, body, status=published, csrf_token)\nno title
 Edit -> Auth : check session (is owner logged in?)
 Auth --> Edit : ok
 Edit -> Csrf : verify csrf_token
 Csrf --> Edit : ok
 Edit -> Sanitizer : clean(body)
 Sanitizer --> Edit : allow-listed HTML
-Edit -> Repo : save(status, body)\npublished_at = now on the first publish
+Edit -> Repo : save(status, body, published_at)
 Repo -> DB : INSERT / UPDATE posts\n(PDO prepared statement)
 DB --> Repo : id
 Repo --> Edit : id

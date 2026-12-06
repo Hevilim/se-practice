@@ -96,6 +96,7 @@ return [
     'validation.message_length' => 'The message must be 10 to 2000 characters long.',
     'validation.body_missing' => 'The text is empty.',
     'validation.body_too_long' => 'The text is too long.',
+    'validation.date_invalid' => 'Enter a valid date and time.',
     'validation.img_alt_missing' => 'Every image needs a short alt text, for example <img src="..." alt="My chess board">.',
 
     // ---- Privacy (FR-11) -------------------------------------------------
@@ -177,6 +178,7 @@ return [
     'edit.title_edit' => 'Edit post',
     'edit.description' => 'Post editor with live preview.',
     'edit.body' => 'Text in HTML',
+    'edit.published_at' => 'Date and time (Almaty)',
     'edit.allowed_help' => 'Allowed tags: {tags}. Links: http, https and mailto only. Images: https only, please add alt text.',
     'edit.status_now' => 'Status: {status}',
     'edit.save_draft' => 'Save draft',

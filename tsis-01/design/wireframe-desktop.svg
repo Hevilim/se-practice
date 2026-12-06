@@ -95,8 +95,8 @@
   <!-- Editor left -->
   <text x="40" y="1110" class="small">EDITOR (left, approx. 590 px)</text>
   <rect x="40" y="1120" width="590" height="600" class="box"/>
-  <text x="60" y="1150" class="small">No title, no language tabs, no time field (changed at CP4).</text>
-  <text x="60" y="1172" class="small">The server sets the date when the post is published the first time.</text>
+  <text x="60" y="1150" class="small">No title, no language tabs (changed at CP4).</text>
+  <text x="60" y="1172" class="small">Date and time field first (now for a new post), then the text.</text>
   <text x="60" y="1350" class="lbl">Text in HTML (any language, shown as written)</text>
   <rect x="60" y="1360" width="550" height="290" class="field"/>
   <text x="72" y="1385" class="small" font-family="Courier New, monospace">&lt;p&gt;Today I played &lt;b&gt;chess&lt;/b&gt;...&lt;/p&gt;</text>

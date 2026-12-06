@@ -95,6 +95,7 @@ return [
     'validation.message_length' => 'Хабарлама 10-нан 2000 таңбаға дейін болуы керек.',
     'validation.body_missing' => 'Мәтін бос.',
     'validation.body_too_long' => 'Мәтін тым ұзын.',
+    'validation.date_invalid' => 'Дұрыс күн мен уақытты енгізіңіз.',
     'validation.img_alt_missing' => 'Әр суреттің қысқа alt мәтіні болуы керек, мысалы <img src="..." alt="Менің шахмат тақтам">.',
 
     // ---- Құпиялылық (FR-11) ----------------------------------------------------
@@ -176,6 +177,7 @@ return [
     'edit.title_edit' => 'Жазбаны өңдеу',
     'edit.description' => 'Тікелей алдын ала қарауы бар жазба редакторы.',
     'edit.body' => 'HTML түріндегі мәтін',
+    'edit.published_at' => 'Күні мен уақыты (Алматы)',
     'edit.allowed_help' => 'Рұқсат етілген тегтер: {tags}. Сілтемелер: тек http, https және mailto. Суреттер: тек https, alt мәтінін қосыңыз.',
     'edit.status_now' => 'Күйі: {status}',
     'edit.save_draft' => 'Жоба ретінде сақтау',

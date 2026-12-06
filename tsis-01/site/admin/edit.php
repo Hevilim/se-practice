@@ -1,8 +1,8 @@
 <?php
 /**
  * Post editor (FR-07, FR-08, AC-04, AC-05, AC-10) — see design/sequence-publish.puml.
- * A post is one HTML text, written in any language and shown as written. No title and no
- * time field: the server sets the time when the post is published for the first time.
+ * A post is one HTML text, written in any language and shown as written, with no title.
+ * The date and time field is filled with "now" for a new post; the owner can change it.
  *   GET  edit.php              new post
  *   GET  edit.php?id=N         edit post N
  *   GET  edit.php?id=N&delete=1  confirmation page before deleting
@@ -42,12 +42,19 @@ if ($isPost && $action === 'delete' && $existing !== null) {
 
 // ---- Save --------------------------------------------------------------------
 $body = (string) ($existing['body'] ?? '');
+$publishedInput = $existing !== null
+    ? DateFormatter::toInputValue((string) $existing['published_at'])
+    : DateFormatter::nowInputValue();
 if ($isPost && $action === 'save') {
     $body = trim(str_replace(["\r\n", "\r"], "\n", post_string('body')));
+    $publishedInput = trim(post_string('published_at'));
+    $publishedUtc = DateFormatter::fromInputValue($publishedInput);
     $status = post_string('status') === PostRepository::PUBLISHED ? PostRepository::PUBLISHED : PostRepository::DRAFT;
 
     if (!Csrf::verifyRequest()) {
         $errors['form'] = t('error.csrf');
+    } elseif ($publishedUtc === null) {
+        $errors['published_at'] = t('validation.date_invalid');
     } elseif (strlen($body) > BODY_MAX_BYTES) {
         $errors['body'] = t('validation.body_too_long');
     } else {
@@ -59,7 +66,7 @@ if ($isPost && $action === 'save') {
             $errors['body'] = t('validation.img_alt_missing');
         }
         if ($errors === []) {
-            $savedId = $repo->save($status, $cleanBody, $existing);
+            $savedId = $repo->save($status, $cleanBody, $publishedUtc, $existing);
             if ($status === PostRepository::PUBLISHED) {
                 redirect(url('post.php', ['id' => $savedId]), 303);
             }
@@ -71,8 +78,7 @@ if ($isPost && $action === 'save') {
 // ---- View --------------------------------------------------------------------
 $allowedTags = implode(', ', array_map(static fn (string $tag): string => '<' . $tag . '>', Sanitizer::TAGS));
 $isPublished = $existing !== null && $existing['status'] === PostRepository::PUBLISHED;
-// The preview shows the time the post has, or "now" for a post that is not published yet.
-$previewUtc = $isPublished ? (string) $existing['published_at'] : utc_now();
+$previewUtc = DateFormatter::fromInputValue($publishedInput) ?? utc_now();
 
 page_header([
     'title' => $confirmDelete ? t('edit.delete_heading') : t($existing !== null ? 'edit.title_edit' : 'edit.title_new'),
@@ -123,6 +129,13 @@ endif;
     <?php endif; ?>
 
     <div class="field">
+      <label for="published_at"><?= e(t('edit.published_at')) ?></label>
+      <input type="datetime-local" id="published_at" name="published_at" step="60" required
+             value="<?= e($publishedInput) ?>"<?= field_aria($errors, 'published_at') ?>>
+      <?= field_error($errors, 'published_at') ?>
+    </div>
+
+    <div class="field">
       <label for="body"><?= e(t('edit.body')) ?></label>
       <p class="hint" id="body-help"><?= e(t('edit.allowed_help', ['tags' => $allowedTags])) ?></p>
       <textarea id="body" name="body" rows="18" class="code" spellcheck="true"<?= field_aria($errors, 'body', 'body-help') ?>><?= e($body) ?></textarea>
@@ -150,5 +163,6 @@ endif;
 </div>
 
 <script type="application/json" id="sanitizer-rules"><?= json_for_html(Sanitizer::rules()) ?></script>
+<script type="application/json" id="date-config"><?= json_for_html(DateFormatter::config()) ?></script>
 <?php
 page_footer(['scripts' => ['editor.js']]);
