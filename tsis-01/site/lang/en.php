@@ -27,14 +27,7 @@ return [
     'date.pm' => 'pm',
 
     // ---- Language names ---------------------------------------------------
-    'lang.name.kk' => 'Kazakh',
-    'lang.name.ru' => 'Russian',
-    'lang.name.en' => 'English',
     // used in "This post is only available in ..."
-    'lang.in.kk' => 'Kazakh',
-    'lang.in.ru' => 'Russian',
-    'lang.in.en' => 'English',
-    'list.and' => ' and ',
 
     // ---- Facts about me (FR-04) ------------------------------------------
     'person.name' => 'Karim Aliyev',
@@ -60,8 +53,6 @@ return [
     // ---- Post --------------------------------------------------------------
     'post.description' => "A post from Karim Aliyev's blog.",
     'post.back' => '← Back to the blog',
-    'post.only_in_one' => 'This post is only available in {langs}.',
-    'post.only_in_many' => 'This post is only available in {langs}.',
 
     // ---- About -------------------------------------------------------------
     'about.title' => 'About me',
@@ -103,12 +94,9 @@ return [
     'validation.email_invalid' => 'The e-mail address is not valid.',
     'validation.message_required' => 'Please write a message.',
     'validation.message_length' => 'The message must be 10 to 2000 characters long.',
-    'validation.date_invalid' => 'Enter a valid date and time.',
-    'validation.post_empty' => 'Write a title and a text in at least one language.',
-    'validation.body_missing' => 'The text is missing for: {lang}.',
-    'validation.title_too_long' => 'The title ({lang}) must be at most 200 characters.',
-    'validation.body_too_long' => 'The text ({lang}) is too long.',
-    'validation.img_alt_missing' => 'Every image ({lang}) needs a short alt text, for example <img src="..." alt="My chess board">.',
+    'validation.body_missing' => 'The text is empty.',
+    'validation.body_too_long' => 'The text is too long.',
+    'validation.img_alt_missing' => 'Every image needs a short alt text, for example <img src="..." alt="My chess board">.',
 
     // ---- Privacy (FR-11) -------------------------------------------------
     'privacy.title' => 'Privacy',
@@ -174,15 +162,13 @@ return [
     'dash.messages' => 'Messages',
     'dash.no_posts' => 'There are no posts yet.',
     'dash.no_messages' => 'There are no messages.',
-    'dash.col_title' => 'Title',
+    'dash.col_title' => 'Text',
     'dash.col_status' => 'Status',
     'dash.col_date' => 'Date',
-    'dash.col_languages' => 'Languages',
     'dash.col_actions' => 'Actions',
     'dash.edit' => 'Edit',
     'dash.view' => 'View',
     'dash.delete' => 'Delete',
-    'dash.untitled' => '(no title)',
     'dash.msg_from' => 'From',
     'dash.msg_delete_confirm' => 'Delete this message?',
     'dash.deleted' => 'The post has been deleted.',
@@ -194,10 +180,7 @@ return [
     'edit.title_new' => 'New post',
     'edit.title_edit' => 'Edit post',
     'edit.description' => 'Post editor with live preview.',
-    'edit.published_at' => 'Date and time (Almaty)',
-    'edit.lang_tabs' => 'Language versions',
-    'edit.post_title' => 'Title ({lang})',
-    'edit.body' => 'Text in HTML ({lang})',
+    'edit.body' => 'Text in HTML',
     'edit.allowed_help' => 'Allowed tags: {tags}. Links: http, https and mailto only. Images: https only, please add alt text.',
     'edit.status_now' => 'Status: {status}',
     'edit.save_draft' => 'Save draft',

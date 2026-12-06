@@ -1,5 +1,7 @@
 -- Karim's blog: MySQL / MariaDB schema (InfinityFree).
 -- Import it in phpMyAdmin (Import tab) into the database from config.php.
+-- A post has one text, shown the same in every language (no title, no language versions).
+-- published_at is set by the server when the post is published for the first time.
 -- All times are stored in UTC as 'YYYY-MM-DD HH:MM:SS'; the site shows them in Asia/Almaty.
 
 SET NAMES utf8mb4;
@@ -8,12 +10,7 @@ CREATE TABLE IF NOT EXISTS posts (
   id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   status       VARCHAR(10)  NOT NULL DEFAULT 'draft',
   published_at DATETIME     NOT NULL,
-  title_kk     VARCHAR(200) NOT NULL DEFAULT '',
-  title_ru     VARCHAR(200) NOT NULL DEFAULT '',
-  title_en     VARCHAR(200) NOT NULL DEFAULT '',
-  body_kk      MEDIUMTEXT   NOT NULL,
-  body_ru      MEDIUMTEXT   NOT NULL,
-  body_en      MEDIUMTEXT   NOT NULL,
+  body         MEDIUMTEXT   NOT NULL,
   created_at   DATETIME     NOT NULL,
   updated_at   DATETIME     NOT NULL,
   PRIMARY KEY (id),

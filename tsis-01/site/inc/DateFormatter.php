@@ -14,9 +14,8 @@ defined('BLOG_ROOT') || exit;
 final class DateFormatter
 {
     private const DB_FORMAT = 'Y-m-d H:i:s';
-    private const INPUT_FORMAT = 'Y-m-d\TH:i';
 
-    /** Settings for one language; also printed as JSON for the editor preview. */
+    /** Settings for one language (from the language file). */
     public static function config(?string $lang = null): array
     {
         $lang = $lang ?? lang();
@@ -75,38 +74,6 @@ final class DateFormatter
         return $local === null ? '' : $local->format(DATE_ATOM);
     }
 
-    /** UTC database value → value for <input type="datetime-local"> in Almaty time. */
-    public static function toInputValue(string $utc): string
-    {
-        $local = self::toLocal($utc);
-        return $local === null ? '' : $local->format(self::INPUT_FORMAT);
-    }
-
-    /** Value from <input type="datetime-local"> (Almaty time) → UTC database value, or null if invalid. */
-    public static function fromInputValue(string $value): ?string
-    {
-        $value = trim($value);
-        $zone = new DateTimeZone(APP_TIMEZONE);
-        foreach (['!Y-m-d\TH:i', '!Y-m-d\TH:i:s', '!Y-m-d H:i'] as $format) {
-            $dt = DateTimeImmutable::createFromFormat($format, $value, $zone);
-            $errors = DateTimeImmutable::getLastErrors();
-            $hasErrors = is_array($errors) && ($errors['warning_count'] > 0 || $errors['error_count'] > 0);
-            if ($dt instanceof DateTimeImmutable && !$hasErrors) {
-                $year = (int) $dt->format('Y');
-                if ($year < 2000 || $year > 2100) {
-                    return null;
-                }
-                return $dt->setTimezone(new DateTimeZone('UTC'))->format(self::DB_FORMAT);
-            }
-        }
-        return null;
-    }
-
-    /** "Now" for a new post, as an input value. */
-    public static function nowInputValue(): string
-    {
-        return (new DateTimeImmutable('now', new DateTimeZone(APP_TIMEZONE)))->format(self::INPUT_FORMAT);
-    }
 
     private static function toLocal(string $utc): ?DateTimeImmutable
     {

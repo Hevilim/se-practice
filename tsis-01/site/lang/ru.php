@@ -26,14 +26,7 @@ return [
     'date.pm' => '',
 
     // ---- Названия языков ---------------------------------------------------
-    'lang.name.kk' => 'казахский',
-    'lang.name.ru' => 'русский',
-    'lang.name.en' => 'английский',
     // для фразы «Эта запись есть только на ... языке»
-    'lang.in.kk' => 'казахском',
-    'lang.in.ru' => 'русском',
-    'lang.in.en' => 'английском',
-    'list.and' => ' и ',
 
     // ---- Факты обо мне (FR-04) ---------------------------------------------
     'person.name' => 'Карим Алиев',
@@ -59,8 +52,6 @@ return [
     // ---- Запись --------------------------------------------------------------
     'post.description' => 'Запись из блога Карима Алиева.',
     'post.back' => '← Назад к блогу',
-    'post.only_in_one' => 'Эта запись есть только на {langs} языке.',
-    'post.only_in_many' => 'Эта запись есть только на {langs} языках.',
 
     // ---- Обо мне -------------------------------------------------------------
     'about.title' => 'Обо мне',
@@ -102,12 +93,9 @@ return [
     'validation.email_invalid' => 'Адрес e-mail указан неверно.',
     'validation.message_required' => 'Напишите сообщение.',
     'validation.message_length' => 'Сообщение должно содержать от 10 до 2000 символов.',
-    'validation.date_invalid' => 'Введите правильные дату и время.',
-    'validation.post_empty' => 'Напишите заголовок и текст хотя бы на одном языке.',
-    'validation.body_missing' => 'Нет текста для версии: {lang}.',
-    'validation.title_too_long' => 'Заголовок ({lang}) должен быть не длиннее 200 символов.',
-    'validation.body_too_long' => 'Текст ({lang}) слишком длинный.',
-    'validation.img_alt_missing' => 'У каждой картинки ({lang}) должен быть короткий alt-текст, например <img src="..." alt="Моя шахматная доска">.',
+    'validation.body_missing' => 'Текст пустой.',
+    'validation.body_too_long' => 'Текст слишком длинный.',
+    'validation.img_alt_missing' => 'У каждой картинки должен быть короткий alt-текст, например <img src="..." alt="Моя шахматная доска">.',
 
     // ---- Конфиденциальность (FR-11) ------------------------------------------
     'privacy.title' => 'Конфиденциальность',
@@ -173,15 +161,13 @@ return [
     'dash.messages' => 'Сообщения',
     'dash.no_posts' => 'Записей пока нет.',
     'dash.no_messages' => 'Сообщений нет.',
-    'dash.col_title' => 'Заголовок',
+    'dash.col_title' => 'Текст',
     'dash.col_status' => 'Статус',
     'dash.col_date' => 'Дата',
-    'dash.col_languages' => 'Языки',
     'dash.col_actions' => 'Действия',
     'dash.edit' => 'Изменить',
     'dash.view' => 'Открыть',
     'dash.delete' => 'Удалить',
-    'dash.untitled' => '(без заголовка)',
     'dash.msg_from' => 'От',
     'dash.msg_delete_confirm' => 'Удалить это сообщение?',
     'dash.deleted' => 'Запись удалена.',
@@ -193,10 +179,7 @@ return [
     'edit.title_new' => 'Новая запись',
     'edit.title_edit' => 'Редактирование записи',
     'edit.description' => 'Редактор записи с живым предпросмотром.',
-    'edit.published_at' => 'Дата и время (Алматы)',
-    'edit.lang_tabs' => 'Языковые версии',
-    'edit.post_title' => 'Заголовок ({lang})',
-    'edit.body' => 'Текст в HTML ({lang})',
+    'edit.body' => 'Текст в HTML',
     'edit.allowed_help' => 'Разрешённые теги: {tags}. Ссылки: только http, https и mailto. Картинки: только https, добавляйте текст alt.',
     'edit.status_now' => 'Статус: {status}',
     'edit.save_draft' => 'Сохранить черновик',

@@ -33,7 +33,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Scope | A personal blog: a feed of posts with the date and time on top of each post, a post page, an about me page, a contact form, a privacy page, and a small admin area where only I can log in, write posts with HTML and see a live preview. Three languages. |
 | Constraints | Free InfinityFree hosting with PHP and MySQL only. No paid host or domain. HTTPS. No frameworks that need a build step. Deadline 11 December 2026. |
 | Risks | Someone could break the admin login. Bad HTML in a post could run scripts. The free host can be slow or stop for a while. Translations can be wrong. I could publish too much about myself. |
-| Exclusions | No comments from visitors, no likes, no user accounts for visitors, no photos of other people, no student ID, phone, address or grades. |
+| Exclusions | No comments from visitors, no likes, no user accounts for visitors, no translation of posts, no photos of other people, no student ID, phone, address or grades. |
 
 ### 2.2 Requirements
 
@@ -47,9 +47,9 @@ At least 8 functional requirements:
 | FR-04 | The about me page shows my name, my study (Information Systems, 3rd year, KBTU), my school (Lyceum No. 71, physics and maths) and my interests. |
 | FR-05 | Every page has a language switch for Kazakh, Russian and English. It opens the same page in the new language and remembers the choice in a cookie for one year. |
 | FR-06 | The owner can log in to the admin area with a password and log out. |
-| FR-07 | The owner can create, edit, publish and delete posts. A post can be a draft: a draft is not in the feed and its address gives 404. Delete asks for a confirmation. The post text is basic HTML, and a live preview shows the result while typing. |
+| FR-07 | The owner can create, edit, publish and delete posts. A post is only one text in basic HTML: no title and no time field. The server sets the date and time when the post is published for the first time, and editing does not change it. A post can be a draft: a draft is not in the feed and its address gives 404. Delete asks for a confirmation. The post text is basic HTML, and a live preview shows the result while typing. |
 | FR-08 | The server keeps only these HTML tags in a post: b, strong, i, em, u, s, p, br, h3, blockquote, code, pre, ul, ol, li, a and img. The only attributes kept are href on a (http, https or mailto only) and src and alt on img (https only). Everything else, for example script tags, onclick and javascript: links, is removed. |
-| FR-09 | A post can have text in one, two or three languages. If the current language is missing, the site shows the first version that exists in the order English, Russian, Kazakh, with the note This post is only available in (language). Every language version has its own title. |
+| FR-09 | A post is written once, in the language I choose (usually English or Russian), and is shown exactly as written in every interface language. Posts are not translated. Only the interface (menu, buttons, messages, page titles and the date line) changes with the language. |
 | FR-10 | The contact page has a form (name, e-mail, message). It checks the input: all fields are needed, the name is at most 100 characters, the e-mail must look like an e-mail, the message is 10 to 2000 characters. A hidden trap field stops simple spam bots. The message is saved, and the owner reads and deletes messages in the admin area. E-mail alerts are not possible because InfinityFree does not allow PHP mail. |
 | FR-11 | The privacy page says what the site stores and what it does not. |
 | FR-12 | A missing page or post shows a 404 page in the current language with a link home. |
@@ -114,7 +114,7 @@ At least one criterion per story, in Given / When / Then:
 | Mobile layout and menu button | US-07, NFR-01 | must | 1 | planned |
 | Contact form with validation and messages in admin | US-06, FR-10 | should | 2 | planned |
 | Privacy page and 404 page | FR-11, FR-12, NFR-04 | should | 2 | planned |
-| Post text in three languages with a fallback note | US-03, FR-09 | should | 2 | planned |
+| Post as one text in any language, no title, automatic publish time | US-04, FR-07, FR-09 | should | 2 | planned |
 | Deploy to InfinityFree with HTTPS, tests on the live site | NFR-05, NFR-06 | must | 2 | planned |
 | Dark theme | NFR-02 | could | 3 | planned |
 | Pages in the feed (10 posts per page) | US-02, FR-01 | could | 3 | planned |
@@ -128,7 +128,7 @@ is optional: a question you asked me, and the answer, if any.
 | --- | --- | --- | --- | --- |
 | CP1 Requirements | 2026-12-06 | 6879d56 | none | The first baseline: 12 FR, 7 NFR, 7 user stories, 9 acceptance criteria, the backlog in 3 iterations, the content inventory, the privacy decisions, the risks and the contact method. |
 | CP2 Design | 2026-12-06 | 7be26ec | none | Added the sitemap, desktop and mobile wireframes, a use-case, a sequence and a component diagram, the architecture and 4 design decisions. After the AI review of the requirements (Exchange 1) I made FR-02, FR-05, FR-07 to FR-10 and NFR-05 clearer, added NFR-08 and AC-10 to AC-12. No ID was renumbered. |
-| CP3 Prototype | | | | |
+| CP3 Prototype | 2026-12-07 | 5da95f0 | none | The first AI output (d7f2d7f) ran locally with php -S. I cleaned it up, made the post title optional, fixed 19 translations after a second AI check, added the year 2024 to my study text, and changed the Kazakh date order in FR-02. The site was uploaded to InfinityFree and the MySQL tables were created. Risks I saw: the login limit, the host time zone and the InfinityFree bot check. |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
 
@@ -144,7 +144,7 @@ language version exists (`n/a` for an image without text).
 | Item | kk | ru | en | Source and owner | Licence or permission |
 | --- | --- | --- | --- | --- | --- |
 | About me text | yes | yes | yes | Written by me (Karim Aliyev) | My own text |
-| Blog posts | yes | yes | yes | Written by me (Karim Aliyev) | My own text |
+| Blog posts | no | yes | yes | Written by me (Karim Aliyev) in English or Russian, not translated (decision 5 in 4.4) | My own text |
 | Interface texts (menu, buttons, messages) | yes | yes | yes | Drafted with Claude Code, checked and owned by me | My own text |
 | Contact e-mail karimaliyev@proton.me | yes | yes | yes | My own e-mail for contact | My decision to publish it |
 | Privacy statement | yes | yes | yes | Written by me | My own text |
@@ -227,7 +227,7 @@ Every public page: ?lang=kk | ru | en (the switch keeps the same page)
 | Page or component structure | One PHP file per page. Every page loads inc/bootstrap.php, which loads config.php, the language file and the helpers. The shared parts are inc/header.php and inc/footer.php. The core parts are Auth, Csrf, Sanitizer, PostRepository, MessageRepository and DateFormatter. |
 | Navigation | A header on every public page with Blog, About and Contact, the language switch, and a menu button on phones. The footer has the privacy link. The admin area has its own small menu: Dashboard, New post, Log out. |
 | Language switching | The switch adds ?lang=kk, ru or en to the current address, so the same page opens in the new language. The choice is saved in a cookie for one year. Without a choice the site uses the browser language, else English. All interface texts are in lang/kk.php, lang/ru.php and lang/en.php, read by a t() function. |
-| Storage | MySQL on InfinityFree with three tables: posts (a title and a body for each language, the publish time, draft or published), messages, and login_attempts. config.php keeps the database settings and the password hash, and it is not in git. |
+| Storage | MySQL on InfinityFree with three tables: posts (one HTML text, the publish time set by the server, draft or published), messages, and login_attempts. config.php keeps the database settings and the password hash, and it is not in git. |
 
 ### 4.4 Design decisions
 
@@ -239,6 +239,8 @@ At least two.
 | 2 | Language by a ?lang= parameter and a cookie, all texts in one file per language | Three copies of every page in /kk/, /ru/ and /en/ folders | One page file for all languages is easier to change, but the address does not show the language unless the parameter is there |
 | 3 | Clean the post HTML on the server with my own allow-list | Let the owner write any HTML because only I can log in | It is safer if my session is stolen, but some HTML like tables or iframes will not work |
 | 4 | Plain CSS and system fonts, no framework | Bootstrap or Tailwind | The site is small and fast and needs no licence, but I write the mobile layout myself |
+| 5 | A post is one text in the language I write it in, shown as written, no translation (changed at CP4) | Text in three languages per post, or automatic translation with the Google Cloud Translation API | Simple to write, nothing machine-made and unchecked, no API key and no bank card for billing; but a reader who knows only Kazakh may not understand a post in English or Russian |
+| 6 | No title and no time field: the date line is the heading of a post, and the server sets the time at the first publish (changed at CP4) | A title and an editable date and time | It looks like a diary and the date cannot be faked or typed wrong; but a post has no short name in the dashboard, so I show the first words of the text there |
 
 ### 4.5 Reused components
 
@@ -318,7 +320,7 @@ first four each at least once. Use the columns of your three languages.
 | --- | --- |
 | How I reviewed the translations (and which tools assisted) | Claude Code wrote the first texts in all three languages. A second Claude agent checked them and listed problems, for example оқу meant both study and reading, and the Kazakh date order was not natural. I fixed 19 texts and read every text of the three files myself on the pages. |
 | How the switch keeps the visitor on the same page | Each link in the switch is the current address with only ?lang= changed (other parameters like id stay), so post.php?id=3 opens post.php?id=3 in the new language. The choice is saved in a cookie for one year. |
-| `lang` attribute per language | html lang=kk, lang=ru or lang=en from the current language. A post shown in another language gets its own lang on the post text. |
+| `lang` attribute per language | html lang=kk, lang=ru or lang=en from the current language. |
 | UTF-8 and Kazakh letters checked on the deployed site | |
 
 ---

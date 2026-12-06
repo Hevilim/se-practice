@@ -26,14 +26,7 @@ return [
     'date.pm' => '',
 
     // ---- Тіл атаулары --------------------------------------------------------
-    'lang.name.kk' => 'қазақша',
-    'lang.name.ru' => 'орысша',
-    'lang.name.en' => 'ағылшынша',
     // «Бұл жазба тек ... тілінде бар» сөйлеміне арналған
-    'lang.in.kk' => 'қазақ',
-    'lang.in.ru' => 'орыс',
-    'lang.in.en' => 'ағылшын',
-    'list.and' => ' және ',
 
     // ---- Мен туралы деректер (FR-04) -----------------------------------------
     'person.name' => 'Карим Алиев',
@@ -59,8 +52,6 @@ return [
     // ---- Жазба ----------------------------------------------------------------
     'post.description' => 'Карим Алиевтің блогындағы жазба.',
     'post.back' => '← Блогқа оралу',
-    'post.only_in_one' => 'Бұл жазба тек {langs} тілінде бар.',
-    'post.only_in_many' => 'Бұл жазба тек {langs} тілдерінде бар.',
 
     // ---- Мен туралы ------------------------------------------------------------
     'about.title' => 'Мен туралы',
@@ -102,12 +93,9 @@ return [
     'validation.email_invalid' => 'Электрондық пошта мекенжайы дұрыс емес.',
     'validation.message_required' => 'Хабарламаны жазыңыз.',
     'validation.message_length' => 'Хабарлама 10-нан 2000 таңбаға дейін болуы керек.',
-    'validation.date_invalid' => 'Дұрыс күн мен уақытты енгізіңіз.',
-    'validation.post_empty' => 'Кемінде бір тілде тақырып пен мәтін жазыңыз.',
-    'validation.body_missing' => 'Мына нұсқаның мәтіні жоқ: {lang}.',
-    'validation.title_too_long' => 'Тақырып ({lang}) 200 таңбадан аспауы керек.',
-    'validation.body_too_long' => 'Мәтін ({lang}) тым ұзын.',
-    'validation.img_alt_missing' => 'Әр суреттің ({lang}) қысқа alt мәтіні болуы керек, мысалы <img src="..." alt="Менің шахмат тақтам">.',
+    'validation.body_missing' => 'Мәтін бос.',
+    'validation.body_too_long' => 'Мәтін тым ұзын.',
+    'validation.img_alt_missing' => 'Әр суреттің қысқа alt мәтіні болуы керек, мысалы <img src="..." alt="Менің шахмат тақтам">.',
 
     // ---- Құпиялылық (FR-11) ----------------------------------------------------
     'privacy.title' => 'Құпиялылық',
@@ -173,15 +161,13 @@ return [
     'dash.messages' => 'Хабарламалар',
     'dash.no_posts' => 'Әзірге жазбалар жоқ.',
     'dash.no_messages' => 'Хабарламалар жоқ.',
-    'dash.col_title' => 'Тақырып',
+    'dash.col_title' => 'Мәтін',
     'dash.col_status' => 'Күйі',
     'dash.col_date' => 'Күні',
-    'dash.col_languages' => 'Тілдер',
     'dash.col_actions' => 'Әрекеттер',
     'dash.edit' => 'Өңдеу',
     'dash.view' => 'Қарау',
     'dash.delete' => 'Жою',
-    'dash.untitled' => '(тақырыпсыз)',
     'dash.msg_from' => 'Кімнен',
     'dash.msg_delete_confirm' => 'Бұл хабарламаны жоясыз ба?',
     'dash.deleted' => 'Жазба жойылды.',
@@ -193,10 +179,7 @@ return [
     'edit.title_new' => 'Жаңа жазба',
     'edit.title_edit' => 'Жазбаны өңдеу',
     'edit.description' => 'Тікелей алдын ала қарауы бар жазба редакторы.',
-    'edit.published_at' => 'Күні мен уақыты (Алматы)',
-    'edit.lang_tabs' => 'Тіл нұсқалары',
-    'edit.post_title' => 'Тақырып ({lang})',
-    'edit.body' => 'HTML мәтін ({lang})',
+    'edit.body' => 'HTML түріндегі мәтін',
     'edit.allowed_help' => 'Рұқсат етілген тегтер: {tags}. Сілтемелер: тек http, https және mailto. Суреттер: тек https, alt мәтінін қосыңыз.',
     'edit.status_now' => 'Күйі: {status}',
     'edit.save_draft' => 'Жоба ретінде сақтау',

@@ -12,11 +12,10 @@ if ($post === null) {
     render_404();
 }
 
-$version = PostRepository::version($post, lang());
-$description = excerpt(Sanitizer::clean($version['body']));
+$description = excerpt(Sanitizer::clean((string) $post['body']));
 
 page_header([
-    'title' => $version['title'] !== '' ? $version['title'] : DateFormatter::postLine((string) $post['published_at']),
+    'title' => DateFormatter::postLine((string) $post['published_at']),
     'description' => $description !== '' ? $description : t('post.description'),
     'active' => 'blog',
 ]);

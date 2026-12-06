@@ -61,7 +61,6 @@ page_header([
             <th scope="col"><?= e(t('dash.col_title')) ?></th>
             <th scope="col"><?= e(t('dash.col_status')) ?></th>
             <th scope="col"><?= e(t('dash.col_date')) ?></th>
-            <th scope="col"><?= e(t('dash.col_languages')) ?></th>
             <th scope="col"><?= e(t('dash.col_actions')) ?></th>
           </tr>
         </thead>
@@ -69,14 +68,12 @@ page_header([
           <?php foreach ($allPosts as $post): ?>
             <?php
             $id = (int) $post['id'];
-            $version = PostRepository::version($post, lang());
             $isPublished = $post['status'] === PostRepository::PUBLISHED;
             ?>
             <tr>
-              <td lang="<?= e($version['lang']) ?>"><?= e($version['title'] !== '' ? $version['title'] : t('dash.untitled')) ?></td>
+              <td><?= e(excerpt(Sanitizer::clean((string) $post['body']), 60)) ?></td>
               <td><span class="badge <?= $isPublished ? 'badge-published' : 'badge-draft' ?>"><?= e(t($isPublished ? 'status.published' : 'status.draft')) ?></span></td>
               <td><?= e(DateFormatter::postLine((string) $post['published_at'])) ?></td>
-              <td><?= e(strtoupper(implode(' ', $version['available']))) ?></td>
               <td class="actions">
                 <a href="<?= e(url('admin/edit.php', ['id' => $id])) ?>"><?= e(t('dash.edit')) ?></a>
                 <?php if ($isPublished): ?>

@@ -7,7 +7,8 @@ and the diagrams in `../design/` first. They are the source of truth for FR, NFR
 
 - A personal blog for Karim Aliyev on InfinityFree with PHP 8 and MySQL. It has a feed, post pages, About,
   Contact, Privacy and 404 pages, plus an admin area (login, dashboard, editor with live preview, logout).
-  Every page is in three languages: kk, ru and en.
+  Every page is in three languages: kk, ru and en. A post is one HTML text with no title and no
+  time field, shown as written in every language (not translated); the server sets the time at the first publish.
 - **In scope:** the files in this folder.
 - **Out of scope / never add:** visitor comments, likes or accounts; analytics, trackers, third-party
   cookies, CDNs, web fonts, frameworks, Composer, npm or any build step; sending e-mail (`mail()` does not work
@@ -64,7 +65,7 @@ in phpMyAdmin (see README.md).
 
 ## Acceptance criteria
 
-Check these by hand before every release. IDs match `../context/requirements.md`.
+Check these by hand before every release. IDs match `../report.md` section 2.3.
 
 | ID | How to check |
 | --- | --- |

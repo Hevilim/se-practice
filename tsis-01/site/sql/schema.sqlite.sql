@@ -5,12 +5,7 @@ CREATE TABLE IF NOT EXISTS posts (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   status       TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
   published_at TEXT NOT NULL,
-  title_kk     TEXT NOT NULL DEFAULT '',
-  title_ru     TEXT NOT NULL DEFAULT '',
-  title_en     TEXT NOT NULL DEFAULT '',
-  body_kk      TEXT NOT NULL DEFAULT '',
-  body_ru      TEXT NOT NULL DEFAULT '',
-  body_en      TEXT NOT NULL DEFAULT '',
+  body         TEXT NOT NULL DEFAULT '',
   created_at   TEXT NOT NULL,
   updated_at   TEXT NOT NULL
 );

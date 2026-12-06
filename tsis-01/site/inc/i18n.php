@@ -10,7 +10,6 @@ final class I18n
     /** Order of the language switch. */
     public const LANGS = ['kk', 'ru', 'en'];
     /** FR-09: order used when the current language version of a post is missing. */
-    public const FALLBACK_ORDER = ['en', 'ru', 'kk'];
     public const COOKIE = 'lang';
     public const COOKIE_SECONDS = 31536000; // one year (FR-05)
     public const LABELS = [
