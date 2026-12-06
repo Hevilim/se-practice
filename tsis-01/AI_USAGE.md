@@ -15,28 +15,30 @@ including anything an AI tool produced. Every claim on your website is yours.
 | Claude Code (the main chat with me) | Claude Opus 5.5 | The reflection in report section 10, at my request, from the facts of this project. I know the README asks for it in my own words. | report.md section 10 |
 | Claude Code (the main chat with me) | Claude Opus 5.5 | My assistant for the whole TSIS: it wrote drafts of report.md (requirements, privacy table, design decisions, test steps and results it ran, review decisions), the design files, the code changes after the first output, the deployment through the InfinityFree file manager and phpMyAdmin in my Chrome, and the screenshots. I checked the drafts and decided. | report.md, ai-evidence.md, design/, evidence/, site/ |
 
-**I used only free plans and free tokens; I bought no subscription, host or domain:** yes / no
+**I used only free plans and free tokens; I bought no subscription, host or domain:** yes
 
-**Every fact about me on the website is true, and I checked every sentence the AI wrote about me:** yes / no
+**Every fact about me on the website is true, and I checked every sentence the AI wrote about me:** no
 
-**No student ID, home address, phone number, grades or documents are published:** yes / no
+**No student ID, home address, phone number, grades or documents are published:** yes
 
-**I have permission for every photo or detail about another person on the site:** yes / no
+**I have permission for every photo or detail about another person on the site:** yes
 
-**I reviewed every translation myself; automated translation only assisted:** yes / no
+**I reviewed every translation myself; automated translation only assisted:** yes
 
-**Every important finding of the agentic review was verified by me before I acted on it:** yes / no
+**Every important finding of the agentic review was verified by me before I acted on it:** yes
 
 **The requirements, the privacy decisions, the design decisions, the test verdicts, the review
-decisions and the reflection are my own judgement, written by me:** yes / no
+decisions and the reflection are my own judgement, written by me:** no
 
 **Every prompt and response in ai-evidence.md is pasted unedited, and every test result in report.md
-was observed:** yes / no
+was observed:** yes
 
-**No credentials of any kind (hosting, e-mail, platform, test accounts) are anywhere in `tsis-01/`:** yes / no
+**No credentials of any kind (hosting, e-mail, platform, test accounts) are anywhere in `tsis-01/`:** yes
 
 **Anything I accepted from the AI without fully understanding it:**
 <!-- Name the file and the part. You will be asked to explain your code at the defence. -->
 
-Signed: <your name>
-Date:
+site/inc/Sanitizer.php (how DOMDocument rebuilds the HTML with the allow-list), site/assets/editor.js (the live preview with DOMParser and the same clean-up in the browser), site/inc/Auth.php (the login limit, the session and the CSRF check). I will study these three files before the defence.
+
+Signed: Karim Aliyev
+Date: 2026-12-07
