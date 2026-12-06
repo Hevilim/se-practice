@@ -305,6 +305,11 @@ function render_post(array $post, bool $single): void
     $headingTag = $single ? 'h1' : 'h2';
     $titleId = 'post-title-' . $id;
     $body = Sanitizer::clean((string) $post['body']);
+    if ($single) {
+        // Review finding 8 / W3C: on the post page the date is h1, so <h3> in the text becomes <h2>
+        // (no skipped heading level). The sanitizer writes tags in one form, so this replace is safe.
+        $body = str_replace(['<h3>', '</h3>'], ['<h2>', '</h2>'], $body);
+    }
     $time = '<time datetime="' . e(DateFormatter::iso((string) $post['published_at'])) . '">'
         . e(DateFormatter::postLine((string) $post['published_at'])) . '</time>';
     $link = e(url('post.php', ['id' => $id]));

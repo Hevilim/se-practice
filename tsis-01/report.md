@@ -115,7 +115,7 @@ At least one criterion per story, in Given / When / Then:
 | Contact form with validation and messages in admin | US-06, FR-10 | should | 2 | done |
 | Privacy page and 404 page | FR-11, FR-12, NFR-04 | should | 2 | done |
 | Post as one text in any language, no title, editable date and time | US-04, FR-07, FR-09 | should | 2 | done |
-| Deploy to InfinityFree with HTTPS, tests on the live site | NFR-05, NFR-06 | must | 2 | done (Lighthouse not run yet) |
+| Deploy to InfinityFree with HTTPS, tests on the live site | NFR-05, NFR-06 | must | 2 | done |
 | Dark theme | NFR-02 | could | 3 | done (follows the system setting) |
 | Pages in the feed (10 posts per page) | US-02, FR-01 | could | 3 | done |
 
@@ -378,6 +378,8 @@ The tool, what it checked, and its real output or score.
 | php -l on every PHP file | Syntax of all 27 PHP files (config.php included) | No syntax errors |
 | My status script in the browser (fetch on the live site) | Status, html lang and UTF-8 of 21 pages, the 404 pages, private files, security headers, CSS and JS files | All as expected, see the output below |
 | tests/check_tsis.py | The files of the TSIS (site, design, evidence, report) | See section 9.3 |
+| Lighthouse 13.6.0 in PageSpeed Insights, on the live site | Home (mobile and desktop), contact.php in Kazakh and post.php in Russian (mobile): performance, accessibility, best practices, SEO | 100 / 100 / 100 / 100 on every run, see the output below |
+| W3C Nu Html Checker (validator.w3.org/nu, vnu 26.12.5) | 9 pages: home kk, about en, contact ru, privacy kk, post en, 404 ru, login en, admin dashboard ru, admin editor kk | First run: 1 error on the post page (h3 after h1). After the fix: no errors or warnings on all 9 |
 
 ```text
 kk home: status 200, html lang kk, utf8 true, bytes 3076
@@ -413,6 +415,41 @@ headers: content-security-policy=yes, strict-transport-security=yes, x-frame-opt
 /assets/nav.js 200 application/javascript
 /assets/editor.js 200 application/javascript
 /assets/favicon.svg 200 image/svg+xml
+```
+
+Lighthouse (PageSpeed Insights, 2026-12-07):
+
+```text
+https://karim.lovestoblog.com/  mobile
+Performance: 100  Accessibility: 100  Best Practices: 100  SEO: 100
+First Contentful Paint = 1.2 s  Largest Contentful Paint = 1.2 s  Total Blocking Time = 0 ms  Cumulative Layout Shift = 0  Speed Index = 2.4 s
+https://karim.lovestoblog.com/  desktop
+Performance: 100  Accessibility: 100  Best Practices: 100  SEO: 100
+First Contentful Paint = 0.3 s  Largest Contentful Paint = 0.3 s  Total Blocking Time = 0 ms  Cumulative Layout Shift = 0  Speed Index = 0.5 s
+https://karim.lovestoblog.com/contact.php?lang=kk  mobile
+Performance: 100  Accessibility: 100  Best Practices: 100  SEO: 100
+https://karim.lovestoblog.com/post.php?id=1&lang=ru  mobile
+Performance: 100  Accessibility: 100  Best Practices: 100  SEO: 100
+```
+
+W3C Nu Html Checker. Checking by address gets only the InfinityFree bot-check page (aes.js), so I sent the HTML that the same code (commit 9b0a4d1) gives on php -S. First run, post page:
+
+```text
+post_en.html: :46.32-46.35: error: The heading "h3" (with computed level 3) follows the heading "h1" (with computed level 1), skipping 1 heading level.
+```
+
+After the fix (h3 in a post becomes h2 on the post page):
+
+```text
+about_en.html: no errors or warnings
+admin_dash_ru.html: no errors or warnings
+admin_edit_kk.html: no errors or warnings
+contact_ru.html: no errors or warnings
+home_kk.html: no errors or warnings
+login_en.html: no errors or warnings
+notfound_ru.html: no errors or warnings
+post_en.html: no errors or warnings
+privacy_kk.html: no errors or warnings
 ```
 
 ### 7.4 Manual user test
@@ -500,7 +537,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | Every language | PASS | kk, ru and en on all pages, html lang right (T-01, T-02) |
 | Every navigation path | PASS | Menu, footer, switch, post links and 404 home link (T-01, T-04) |
 | Every asset (images, fonts, styles) | PASS | style.css, nav.js, editor.js and favicon.svg give 200; system fonts, no images in the design |
-| Every form | | |
+| Every form | PASS | Contact form on the live site: empty form gave the three errors, a test message (name TSIS check, test@example.org) gave Thank you! and appeared in the admin area; the admin editor saved and published the first post on the live site |
 | Mobile layout | PASS | No horizontal scroll at 500 px in Chrome and 390 px in Safari, menu button works with mouse and keyboard (T-03, T-13) |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
