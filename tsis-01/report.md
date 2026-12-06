@@ -130,7 +130,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-06 | 7be26ec | none | Added the sitemap, desktop and mobile wireframes, a use-case, a sequence and a component diagram, the architecture and 4 design decisions. After the AI review of the requirements (Exchange 1) I made FR-02, FR-05, FR-07 to FR-10 and NFR-05 clearer, added NFR-08 and AC-10 to AC-12. No ID was renumbered. |
 | CP3 Prototype | 2026-12-07 | 5da95f0 | none | The first AI output (d7f2d7f) ran locally with php -S. I cleaned it up, made the post title optional, fixed 19 translations after a second AI check, added the year 2024 to my study text, and changed the Kazakh date order in FR-02. The site was uploaded to InfinityFree and the MySQL tables were created. Risks I saw: the login limit, the host time zone and the InfinityFree bot check. |
 | CP4 Quality | 2026-12-07 | 7df9312 | none | Agentic review with 23 findings and my decisions, fixes for the login limit and the time zone, a refactoring of the form errors, posts changed to one text with no title and an editable date and time (the time field was removed and brought back), About me above the posts on phones, visual fixes after 40 screenshots, Lighthouse and W3C checks, 14 tests on the local and the live site, six AI exchanges. |
-| CP5 Launch | 2026-12-07 | 5c1a81c | none | The date of a post is no longer a link. Five posts are on the live site (three about the launch night and two made-up stories, all drafted by Claude at my request and disclosed). New screenshots, the launch record, the reflection, the release tag tsis-01-release. The test with another person is still open (see 9.3). |
+| CP5 Launch | 2026-12-07 | 5c1a81c | none | The date of a post is no longer a link. Five posts are on the live site (three about the launch night and two made-up stories, all drafted by Claude at my request and disclosed). New screenshots, the launch record, the reflection, the release tag tsis-01-release. A friend tested the site on a phone (7.4). |
 
 ---
 
@@ -459,7 +459,7 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| A friend | Opened https://karim.lovestoblog.com on their own phone on 2026-12-07 and used the site as a visitor. | They liked the idea of the blog and said it is intuitive to use; everything looked right on the phone. They found no problems. | Nothing to correct after this test. Before it, my own phone-width check (T-14) had found and fixed the footer, the sideways scroll and the admin list on phones. |
 
 ### 7.5 Security and dependability
 
@@ -547,7 +547,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L11 | The test with another person (7.4) is not done yet: it was night at the launch. I will do it with a classmate before the defence, write the result in 7.4 and fix what they find. |
+| none | The checker run is clean. |
 
 ---
 
