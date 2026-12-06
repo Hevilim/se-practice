@@ -298,7 +298,7 @@ function render_404(): void
     exit;
 }
 
-/** One post as an article: the date line on top is the heading and the link (FR-02), then the text. */
+/** One post as an article: the date line on top is the heading (FR-02), then the text. */
 function render_post(array $post, bool $single): void
 {
     $id = (int) $post['id'];
@@ -312,11 +312,10 @@ function render_post(array $post, bool $single): void
     }
     $time = '<time datetime="' . e(DateFormatter::iso((string) $post['published_at'])) . '">'
         . e(DateFormatter::postLine((string) $post['published_at'])) . '</time>';
-    $link = e(url('post.php', ['id' => $id]));
     ?>
     <article class="post-card" aria-labelledby="<?= e($titleId) ?>">
         <<?= $headingTag ?> id="<?= e($titleId) ?>" class="post-date post-date-heading">
-            <?= $single ? $time : '<a href="' . $link . '">' . $time . '</a>' ?>
+            <?= $time /* the date is not a link (owner's wish); it is underlined by CSS */ ?>
         </<?= $headingTag ?>>
         <div class="post-body"><?= $body /* sanitized by Sanitizer::clean; shown as written, in any language */ ?></div>
     </article>

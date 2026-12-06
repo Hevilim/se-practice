@@ -35,7 +35,7 @@
   <!-- Post card 1 -->
   <rect x="40" y="175" width="800" height="330" class="box"/>
   <text x="60" y="205" class="small">Sunday, December 6th, 2026 · 8:13pm</text>
-  <text x="60" y="240" class="lbl" font-size="14">(the date line above is the heading and the link to post.php?id=N)</text>
+  <text x="60" y="240" class="lbl" font-size="14">(the date line above is the heading, underlined, not a link)</text>
   <rect x="60" y="260" width="760" height="12" class="line"/>
   <rect x="60" y="282" width="740" height="12" class="line"/>
   <rect x="60" y="304" width="700" height="12" class="line"/>

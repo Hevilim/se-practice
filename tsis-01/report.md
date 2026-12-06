@@ -43,7 +43,7 @@ At least 8 functional requirements:
 | --- | --- |
 | FR-01 | The home page shows the blog feed, newest post first, and a short about me block. |
 | FR-02 | Every post in the feed and on its own page starts with a date and time line, like Sunday, December 6th, 2026 · 8:13pm, written in the current language. In Kazakh and Russian the date uses their own form, for example 2026 жылғы 6 желтоқсан, жексенбі · 20:13 and воскресенье, 6 декабря 2026 · 20:13. The time is the publish time in Almaty time (UTC+5). |
-| FR-03 | Every post has its own page with a link back to the blog. |
+| FR-03 | Every post has its own page with a link back to the blog. The feed shows the whole post, so the date in the feed is not a link (my decision at CP4); I open a post page from the admin area. |
 | FR-04 | The about me page shows my name, my study (Information Systems, 3rd year, KBTU), my school (Lyceum No. 71, physics and maths) and my interests. |
 | FR-05 | Every page has a language switch for Kazakh, Russian and English. It opens the same page in the new language and remembers the choice in a cookie for one year. |
 | FR-06 | The owner can log in to the admin area with a password and log out. |
@@ -536,7 +536,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | Check | Result | Note |
 | --- | --- | --- |
 | Every language | PASS | kk, ru and en on all pages, html lang right (T-01, T-02) |
-| Every navigation path | PASS | Menu, footer, switch, post links and 404 home link (T-01, T-04) |
+| Every navigation path | PASS | Menu, footer, switch, back link on the post page and 404 home link (T-01, T-04) |
 | Every asset (images, fonts, styles) | PASS | style.css, nav.js, editor.js and favicon.svg give 200; system fonts, no images in the design |
 | Every form | PASS | Contact form on the live site: empty form gave the three errors, a test message (name TSIS check, test@example.org) gave Thank you! and appeared in the admin area; the admin editor saved and published the first post on the live site |
 | Mobile layout | PASS | No horizontal scroll at 500 px in Chrome and 390 px in Safari, menu button works with mouse and keyboard (T-03, T-13) |

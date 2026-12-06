@@ -36,7 +36,7 @@
     <!-- Post card 1 -->
     <rect x="12" y="85" width="351" height="380" class="box"/>
     <text x="24" y="108" class="small">Sunday, December 6th, 2026 · 8:13pm</text>
-    <text x="24" y="136" class="lbl" font-size="13">(no title: date line is the link)</text>
+    <text x="24" y="136" class="lbl" font-size="13">(no title: date line is the heading)</text>
     <rect x="24" y="150" width="327" height="10" class="line"/>
     <rect x="24" y="168" width="310" height="10" class="line"/>
     <rect x="24" y="186" width="290" height="10" class="line"/>
