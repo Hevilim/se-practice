@@ -28,6 +28,20 @@ page_header([
 ]);
 ?>
 <div class="layout-home">
+  <?php /* About first: on phones it is shown before the posts (owner's wish); on desktop CSS puts it on the right. */ ?>
+  <aside class="about-card" aria-labelledby="about-heading">
+    <h2 id="about-heading"><?= e(t('aside.heading')) ?></h2>
+    <p class="about-name"><?= e(t('person.name')) ?></p>
+    <p><?= e(t('person.study')) ?><br><?= e(t('person.school')) ?></p>
+    <h3 class="about-sub"><?= e(t('aside.interests')) ?></h3>
+    <ul class="chips">
+      <li class="chip"><?= e(t('interest.chess')) ?></li>
+      <li class="chip"><?= e(t('interest.films')) ?></li>
+      <li class="chip"><?= e(t('interest.music')) ?></li>
+      <li class="chip"><?= e(t('interest.reading')) ?></li>
+    </ul>
+    <p><a href="<?= e(url('about.php')) ?>"><?= e(t('aside.more')) ?></a></p>
+  </aside>
   <section class="feed" aria-labelledby="feed-heading">
     <h1 id="feed-heading"><?= e(t('home.heading')) ?></h1>
 
@@ -56,19 +70,6 @@ page_header([
     <?php endif; ?>
   </section>
 
-  <aside class="about-card" aria-labelledby="about-heading">
-    <h2 id="about-heading"><?= e(t('aside.heading')) ?></h2>
-    <p class="about-name"><?= e(t('person.name')) ?></p>
-    <p><?= e(t('person.study')) ?><br><?= e(t('person.school')) ?></p>
-    <h3 class="about-sub"><?= e(t('aside.interests')) ?></h3>
-    <ul class="chips">
-      <li class="chip"><?= e(t('interest.chess')) ?></li>
-      <li class="chip"><?= e(t('interest.films')) ?></li>
-      <li class="chip"><?= e(t('interest.music')) ?></li>
-      <li class="chip"><?= e(t('interest.reading')) ?></li>
-    </ul>
-    <p><a href="<?= e(url('about.php')) ?>"><?= e(t('aside.more')) ?></a></p>
-  </aside>
 </div>
 <?php
 page_footer();

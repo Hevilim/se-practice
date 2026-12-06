@@ -170,7 +170,8 @@ img { max-width: 100%; height: auto; }
 .layout-home { display: grid; gap: 32px; }
 @media (min-width: 960px) {
   .layout-home { grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
-  .about-card { position: sticky; top: 20px; }
+  .about-card { position: sticky; top: 20px; grid-column: 2; grid-row: 1; }
+  .layout-home > .feed { grid-column: 1; grid-row: 1; }
 }
 
 .post-card, .about-card, .message-card {
