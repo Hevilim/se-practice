@@ -144,7 +144,7 @@ language version exists (`n/a` for an image without text).
 | Item | kk | ru | en | Source and owner | Licence or permission |
 | --- | --- | --- | --- | --- | --- |
 | About me text | yes | yes | yes | Written by me (Karim Aliyev) | My own text |
-| Blog posts | no | yes | yes | Written by me (Karim Aliyev) in English or Russian, not translated (decision 5 in 4.4) | My own text |
+| Blog posts | no | yes | yes | Written by me (Karim Aliyev) in English or Russian, not translated (decision 5 in 4.4). The first three posts (6 to 7 December) were drafted by Claude Code at my request about true events of the launch night, and I published them | My own text and Claude drafts I accepted |
 | Interface texts (menu, buttons, messages) | yes | yes | yes | Drafted with Claude Code, checked and owned by me | My own text |
 | Contact e-mail karimaliyev@proton.me | yes | yes | yes | My own e-mail for contact | My decision to publish it |
 | Privacy statement | yes | yes | yes | Written by me | My own text |

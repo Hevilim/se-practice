@@ -10,6 +10,7 @@ including anything an AI tool produced. Every claim on your website is yours.
 | Claude Code | Claude Opus 5.5 | agentic review (Task 7) | none, it only read site/ (Exchange 3) |
 | Claude Code | Claude Opus 5.5 | translations (Task 5), if any | site/lang/kk.php, ru.php, en.php: first texts, then a second agent checked them and listed problems |
 | Claude Code | Claude Opus 5.5 | planning, testing plan, refactoring, debugging (Exchanges 1, 4, 5, 6) | site/inc/helpers.php, site/contact.php, site/admin/edit.php (refactoring); a temporary diagnostic file on the host, deleted |
+| Claude Code (the main chat with me) | Claude Opus 5.5 | The text of the first three blog posts on the live site (6 to 7 December), at my request, in the style of a night diary; every event in them really happened that night. Claude published them through my admin page | the posts table on the live site (not in git) |
 | Claude Code (the main chat with me) | Claude Opus 5.5 | My assistant for the whole TSIS: it wrote drafts of report.md (requirements, privacy table, design decisions, test steps and results it ran, review decisions), the design files, the code changes after the first output, the deployment through the InfinityFree file manager and phpMyAdmin in my Chrome, and the screenshots. I checked the drafts and decided. | report.md, ai-evidence.md, design/, evidence/, site/ |
 
 **I used only free plans and free tokens; I bought no subscription, host or domain:** yes / no
