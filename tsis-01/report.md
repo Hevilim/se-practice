@@ -297,22 +297,28 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Menu: blog | navigation | Блог | Блог | Blog |
+| Menu: about | navigation | Мен туралы | Обо мне | About |
+| Menu: contact | navigation | Байланыс | Контакты | Contact |
+| Language switch label | navigation | Тіл | Язык | Language |
+| Contact form button | button | Жіберу | Отправить | Send |
+| Admin login button | button | Кіру | Войти | Log in |
+| Editor publish button | button | Жариялау | Опубликовать | Publish |
+| Wrong e-mail message | validation | Электрондық пошта мекенжайы дұрыс емес. | Адрес e-mail указан неверно. | The e-mail address is not valid. |
+| Message length message | validation | Хабарлама 10-нан 2000 таңбаға дейін болуы керек. | Сообщение должно содержать от 10 до 2000 символов. | The message must be 10 to 2000 characters long. |
+| Site name in the page title | metadata | Каримнің блогы | Блог Карима | Karim's blog |
+| Home page meta description | metadata | Карим Алиевтің жеке блогы: жазбалар, мен туралы қысқаша және байланыс формасы. | Личный блог Карима Алиева: записи, немного обо мне и форма для связи. | Karim Aliyev's personal blog: posts, a few facts about me and a contact form. |
+| Date line of a post | content | 2026 жылғы 6 желтоқсан, жексенбі · 20:13 | воскресенье, 6 декабря 2026 · 20:13 | Sunday, December 6th, 2026 · 8:13pm |
+| About me heading | content | Мен туралы | Обо мне | About me |
+| 404 page title | content | Бет табылмады | Страница не найдена | Page not found |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
+| How I reviewed the translations (and which tools assisted) | Claude Code wrote the first texts in all three languages. A second Claude agent checked them and listed problems, for example оқу meant both study and reading, and the Kazakh date order was not natural. I fixed 19 texts and read every text of the three files myself on the pages. |
+| How the switch keeps the visitor on the same page | Each link in the switch is the current address with only ?lang= changed (other parameters like id stay), so post.php?id=3 opens post.php?id=3 in the new language. The choice is saved in a cookie for one year. |
+| `lang` attribute per language | html lang=kk, lang=ru or lang=en from the current language. A post shown in another language gets its own lang on the post text. |
 | UTF-8 and Kazakh letters checked on the deployed site | |
 
 ---
@@ -378,11 +384,11 @@ With at least one other person. Their role, not their name.
 | Area | Status | Evidence |
 | --- | --- | --- |
 | HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| Input validation | done | contact.php checks every field on the server (name up to 100, e-mail format, message 10 to 2000, hidden trap field). The editor cleans post HTML with Sanitizer (allow-list). All SQL uses prepared statements. Tested in T-07 and T-12. |
+| Secret handling | done | The database password and the admin password hash are only in config.php on the server. config.php is in site/.gitignore and blocked by .htaccess. The repository has only config.example.php with empty values. The checker W2 found no keys. |
+| Authentication (`none`, or the threat model) | implemented | Threat: a stranger guesses the password or steals the session and posts on my blog. Defence: password_hash and password_verify, 5 tries per IP then 15 minutes block (saved before the check, review finding 1), session id changes at login, HttpOnly, Secure, SameSite=Lax cookie, 30 minutes idle timeout, CSRF token on every form. Even with a stolen session, post HTML is cleaned, so no script can reach visitors. |
+| Graceful failure | done | When the database did not work (config.php without a password on the host), every page showed a short Something went wrong page in the current language with a link home, and no PHP error or path. A missing post or page shows 404. A broken image in a post shows its alt text. |
+| Backup of source files | done | The source is in git on GitHub (branch tsis-01). The database can be exported in phpMyAdmin (Export tab); I export it after I write new posts. |
 
 ---
 
@@ -394,10 +400,10 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | I copied report section 2 (FR, NFR, stories, AC) into a file requirements.md next to the code, and every prompt says to read it first. |
+| Repository map | The prompts list the folders (pages, admin, inc, lang, assets, sql) and what is in each. The first prompt gave the full file structure the code must have. |
+| Constraints | Written in the prompt: PHP 8 and MySQL on free InfinityFree, no framework, no build step, no CDN, only my true facts, no student ID or phone, config.php not in git. |
+| Relevant files | Each chat got only a folder with the files it needed: the first build got the design files and diagrams; the review got a copy of site/ at d7f2d7f; the refactoring got site/ and AGENTS.md. |
 
 ### 8.2 The agentic review
 
@@ -405,8 +411,12 @@ The prompt you sent the reviewing agent, exactly. It reviews the code against yo
 security, accessibility and maintainability.
 
 ```text
-(paste here)
+You are reviewing the code of my personal blog website in the folder site/ (PHP 8 + MySQL/SQLite through PDO, plain HTML, CSS and JS, hosted on free InfinityFree). My requirements are in requirements.md (FR-01..FR-12, NFR-01..NFR-08, user stories US-01..US-07 and acceptance criteria AC-01..AC-12). Repository map: pages in site/*.php and site/admin/*.php, shared code in site/inc/ (Auth, Csrf, Sanitizer, PostRepository, MessageRepository, DateFormatter, i18n, helpers, header, footer), texts in site/lang/kk.php, ru.php, en.php, assets in site/assets/, schemas in site/sql/.
+
+Review the code against: 1) my requirements and acceptance criteria (say which FR, NFR or AC is not met), 2) security (XSS, the HTML sanitizer, CSRF, SQL injection, session and login handling, the login attempt limit, secrets, .htaccess protection), 3) accessibility (labels, alt, contrast, keyboard, lang attributes), 4) maintainability (duplication, dead code, structure). Do not change any files. Give a numbered list of findings, most important first. For each finding give the file and line, what is wrong, why it matters, and a concrete fix. Mark each one as high, medium or low.
 ```
+
+The agent was a new Claude Code chat (claude -p) that could only read files. Its full answer, with 23 findings, is Exchange 3 in ai-evidence.md.
 
 ### 8.3 Suggestions and decisions
 
@@ -414,11 +424,13 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | Finding 1: save the login try before password_verify, so parallel requests cannot pass the limit (NFR-05, AC-07) | accepted | I read Auth.php: the failure was saved only after the slow password check, so the finding is real. | Fixed in 1724710. curl test: 5 wrong passwords block the login, the right password on the 6th try is blocked too. |
+| 2 | Finding 2: the block must count from the newest failure, not the oldest (AC-07) | accepted | The query sorts newest first and the code used end(), which is the oldest try. AC-07 says 15 minutes. | Fixed in 1724710, Auth.php secondsBlocked uses reset(). |
+| 3 | Finding 4: use the fixed zone Etc/GMT-5 so the time does not depend on the host's time-zone data (FR-02) | accepted | Almaty is UTC+5 since 2024 and I cannot control the tz data on InfinityFree. | Fixed in 1724710. php -r with Etc/GMT-5 prints +05:00. |
+| 4 | Finding 22: block editor backup files like config.php~ and .orig in .htaccess | accepted | A backup copy of config.php would show the database password. | Fixed in 1724710, the FilesMatch pattern in site/.htaccess. |
+| 5 | Finding 6: allow only my own images and set img-src 'self' | corrected | I cannot upload images from the admin area on free hosting, so only own images is too strict. I took the safe part: the server adds referrerpolicy=no-referrer, and from finding 20 loading=lazy, to every image. | Fixed in 1724710, Sanitizer::FIXED. Sanitizer test output shows the new attributes. |
+| 6 | Finding 11: add page number links so old posts are within 2 clicks (NFR-02) | rejected | NFR-02 is about the pages of the site (blog, about, contact, privacy), and they are 1 click from home. The blog will have few posts for a long time, and Newer and Older are enough. | No change. The menu in inc/header.php reaches every page in 1 click. |
+| 7 | Finding 13: move the native language names (Қазақша, Русский, English) into the language files | rejected | The switch must show each language in its own name, the same on every page, so these names do not change with the language. This is the usual way. | No change, inc/i18n.php LABELS. |
 
 ---
 

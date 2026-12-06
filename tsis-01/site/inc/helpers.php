@@ -1,6 +1,6 @@
 <?php
 /**
- * Small shared helpers: config, escaping, URLs, database, session, layout.
+ * Small shared helpers: config, escaping, URLs, database, session, form errors, layout.
  */
 declare(strict_types=1);
 defined('BLOG_ROOT') || exit;
@@ -228,6 +228,45 @@ function json_for_html(mixed $data): string
         $data,
         JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
     );
+}
+
+/**
+ * Error summary box at the top of a form, or '' when there are no errors. $errors maps field ids to
+ * messages in the order they are shown; 'form' has no field and is shown without a link.
+ * $targets maps other keys without a field of the same id to the field the link should open.
+ */
+function error_summary(array $errors, string $heading, array $targets = []): string
+{
+    if ($errors === []) {
+        return '';
+    }
+    $items = '';
+    foreach ($errors as $field => $message) {
+        if ($field === 'form') {
+            $items .= '<li>' . e($message) . '</li>';
+        } else {
+            $items .= '<li><a href="#' . e($targets[$field] ?? $field) . '">' . e($message) . '</a></li>';
+        }
+    }
+    return '<div class="error-summary" role="alert" tabindex="-1" id="error-summary">'
+        . '<h2>' . e($heading) . '</h2><ul>' . $items . '</ul></div>';
+}
+
+/** Error text under a field (id "<field>-error"), or '' when the field has no error. */
+function field_error(array $errors, string $field): string
+{
+    return isset($errors[$field])
+        ? '<p class="field-error" id="' . e($field) . '-error">' . e($errors[$field]) . '</p>'
+        : '';
+}
+
+/** aria-describedby (hint, then error) and aria-invalid attributes for an input, with a leading space. */
+function field_aria(array $errors, string $field, string $hintId = ''): string
+{
+    $hasError = isset($errors[$field]);
+    $ids = trim($hintId . ($hasError ? ' ' . $field . '-error' : ''));
+    $attr = $ids !== '' ? ' aria-describedby="' . e($ids) . '"' : '';
+    return $attr . ($hasError ? ' aria-invalid="true"' : '');
 }
 
 /**

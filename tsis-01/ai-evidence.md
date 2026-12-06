@@ -327,26 +327,138 @@ I removed only the lines with three backticks around the code examples, the text
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | testing |
+| Tool and model | Claude Code (claude -p, a new chat, read-only), Claude Opus 5.5 |
+| Date | 2026-12-07 |
+| Context given (files, requirements, constraints) | requirements.md (report section 2 as it was at CP2, with AC-01 to AC-12), plus the stack, the URL, the language switch and the admin area described in the prompt. |
 
 ### Prompt
 
 ```text
-(paste here)
+I need a test plan for my personal blog website before I run the tests myself. requirements.md has my FR, NFR, user stories and acceptance criteria AC-01 to AC-12. The site is PHP 8 + MySQL on InfinityFree (https://karim.lovestoblog.com), three languages kk/ru/en with a ?lang= switch, an admin area at /admin/ with a password login, a post editor with a live preview, and a contact form. Write at least 14 manual test cases as a table with the columns: ID (T-01...), category, steps, expected result, which AC it checks. The categories must include all nine: navigation, language switching, responsive layout, links, forms, accessibility, browser compatibility, error handling, deployed-site checks. Every AC-01..AC-12 must be covered by at least one test. Keep each step short and concrete, so I can run it in Chrome and Safari and with curl. Also say which tests can be automated with Lighthouse, the W3C validator or a link checker.
 ```
 
 ### Response
 
 ```text
-(paste here)
+I've read `requirements.md` and written the plan below: 20 manual tests that cover all nine categories and AC-01 to AC-12. Commands that contain `|` can break a Markdown table, so the curl commands are in a separate section after the table. Tests that use curl say "run curl T-xx".
+
+## Before you start
+
+**Set up curl. Without this, curl won't reach the site.** InfinityFree's free plan blocks visitors that don't run JavaScript. curl gets a short page with `aes.js` instead of your HTML. To get past it, open the site in Chrome, go to DevTools → Application → Cookies, and copy the value of the `__test` cookie:
+
+SITE=https://karim.lovestoblog.com
+CK="__test=PASTE_VALUE_HERE"
+c() { curl -s -b "$CK" "$@"; }
+
+If a curl reply has `aes.js` in it, the cookie has expired. Copy it again.
+
+**Test data:**
+- 3 published test posts with different publish dates
+- 1 draft
+- 1 post written only in Russian (to check the fallback note from FR-09)
+- 1 post that contains long text and a `<pre>` block
+
+Write down their URLs. Below, `<post-url>`, `<draft-url>` and `<save-endpoint>` stand for the real paths. Take `<save-endpoint>` from the editor form's `action`. Delete the test data when you're done.
+
+**Order:** Run T-14 (login lockout) last, or from a phone hotspot. It blocks your IP from the admin login for 15 minutes.
+
+## Test cases
+
+| ID | Category | Steps | Expected result | AC |
+|---|---|---|---|---|
+| T-01 | Navigation | 1) Open `$SITE/?lang=en` in Chrome. 2) Click About in the menu. | About opens in 1 click. It shows the name, Information Systems, KBTU, 3rd year, Lyceum No. 71, chess, films, music and reading. No phone, student ID, address or grades. | AC-01 |
+| T-02 | Navigation | 1) Open `$SITE/?lang=en`. 2) Compare the 3 test posts. 3) Repeat with `?lang=ru` and `?lang=kk`. 4) Run curl T-02. | Newest post first. Each post starts with a line like "Sunday, December 6th, 2026 · 8:13pm". RU: "воскресенье, 6 декабря 2026 · 20:13". KK: "6 желтоқсан 2026, жексенбі · 20:13". The time is the publish time in Almaty (UTC+5). | AC-02 |
+| T-03 | Language switching | 1) Open an EN post page. 2) Click ҚАЗ. 3) Right-click → View Source and check the `<html>` tag. 4) Click About. | The same post opens in Kazakh, with the same URL and `lang=kk`. `<html lang="kk">`. About is also in Kazakh. | AC-03 |
+| T-04 | Language switching | 1) Run curl T-04. 2) In Chrome, choose РУС, quit the browser and reopen `$SITE/` with no `?lang`. 3) Open the RU-only post with `?lang=en`. | The response sets a language cookie that expires in about 1 year. After reopening, the site is still in Russian. The RU-only post shows the Russian text with the note "This post is only available in Russian". | AC-03 |
+| T-05 | Responsive layout | 1) Chrome DevTools → device toolbar → width 375. 2) Open home, a post, About, Contact, Privacy. 3) Try to scroll sideways. 4) Tap the menu button. 5) Repeat in Safari → Develop → Enter Responsive Design Mode (iPhone). | No horizontal scroll on any page. The menu is a button, and it opens and closes the menu. | AC-09 |
+| T-06 | Responsive layout | 1) In the DevTools device toolbar, set widths 360, 768 and 1920. 2) Open the long post that has `<pre>` and an image. | No horizontal scroll at any width. `<pre>` scrolls inside its own box. Images fit the screen. At 1920 the text column stays readable. | AC-09 |
+| T-07 | Links | 1) From home, open a post and click "back to blog". 2) Click every menu and footer link in each language. 3) Open `$SITE/no-such-page` and click the home link. 4) Run a link checker (see the automation section). | Every link works with no 404s. Every public page is at most 2 clicks from home. Language links keep the current page. The 404 page's home link goes to `/`. | AC-03, AC-10 |
+| T-08 | Forms | 1) Log in at `/admin/`. 2) Open New post. 3) Type `<b>Hi everybody</b>`. 4) Click Publish. 5) Open home. 6) Delete the post. | The preview shows **Hi everybody** in bold in under 1 second. The post is at the top of the feed. Delete asks for confirmation first. | AC-04 |
+| T-09 | Forms | On `/contact` with `?lang=en`, then `ru`, then `kk`, submit: 1) an empty message, 2) e-mail `abc@`, 3) a 9-character message, 4) a 101-character name, 5) valid data. Then check admin → Messages. | Cases 1–4 show an error in the current language, nothing is saved, and the fields keep what was typed. Case 5 shows a thank-you message, and exactly 1 new message appears in admin. | AC-08 |
+| T-10 | Forms | 1) Send a contact message `Hello <b>hi</b> there` (a message of only `<b>hi</b>` is under 10 characters and gets rejected). 2) Open admin → Messages. 3) In DevTools, unhide the trap field, fill it and send. | Admin shows the literal text `<b>hi</b>`, not bold text. The trap submission is not saved. | AC-11 |
+| T-11 | Error handling (security) | 1) Save a post with `<p onclick="alert(1)">x</p><script>alert(2)</script><a href="javascript:alert(3)">y</a><img src="http://x" onerror="alert(4)">`. 2) Open the post in Chrome and in Safari. 3) Run curl T-11. | No alert appears in either browser, including in the admin preview. The page has no `<script>`, `onclick`, `onerror` or `javascript:` from the post. The `<img>` with an http source is removed. | AC-05 |
+| T-12 | Error handling | 1) In a private window, open `$SITE/admin/`. 2) Run curl T-12 (GET, then POST without a session). 3) Check the feed. | The browser and curl both get a redirect (302) to the login page. The POST saves nothing, and no new post appears. | AC-06 |
+| T-13 | Error handling | 1) Open home and check that the draft is missing. 2) Open `<draft-url>` in each language. 3) Open a post id that doesn't exist. 4) Run curl T-13. | The draft is not in the feed. Both URLs show the 404 page in the current language with a link home, and the HTTP status is really `404`, not `200`. | AC-10 |
+| T-14 | Error handling | **Run last.** 1) Enter a wrong password 5 times. 2) On the 6th try, enter the right password. 3) Wait 15 minutes and log in again. | The 6th try is blocked with a message about 15 minutes, even with the right password. After 15 minutes, login works. | AC-07 |
+| T-15 | Navigation (admin) | 1) Log in. 2) Click Log out. 3) Open `/admin/` and press Back. 4) Log in, stay idle for 31 minutes, then click any admin link. | After logout and after Back, you see the login page, not admin. After 31 idle minutes you're sent to the login page. | AC-12 |
+| T-16 | Accessibility | 1) Run DevTools → Lighthouse → Accessibility on home, a post and contact. 2) Use only Tab, Shift+Tab, Enter and Space: open the menu at 375 px, switch the language, fill in and send the contact form. 3) Run the W3C validator. | Score is 90 or more on all 3 pages. The focus outline is always visible, and the menu button and form work from the keyboard. Every field has a `<label>` and every `<img>` has `alt`. | AC-08, AC-09 |
+| T-17 | Browser compatibility | In Safari (macOS, plus an iPhone or the iOS Simulator), repeat T-03, T-05, T-08 steps 1–4 and T-09 cases 1 and 5. | Same results as in Chrome. The preview updates live, the menu opens, the language switch works and form errors show. No errors in the Safari console. | AC-03, AC-04, AC-08, AC-09 |
+| T-18 | Deployed-site checks | 1) Run curl T-18. 2) Before login, write down the session cookie value (DevTools → Application → Cookies). 3) Log in and check the cookie again. | `http://` redirects to `https://`. `/.git/config` and config files return 403 or 404, never contents. After login the session ID has changed, and the cookie has HttpOnly, Secure and SameSite=Lax. | AC-06, AC-12 |
+| T-19 | Deployed-site checks | 1) Create a post with the KK title `Әсем қала: ғ ң ө ұ ү һ і`. 2) Save it and open it with `?lang=kk`. 3) Run curl T-19. | All letters show correctly after saving, with no `?` or `Ã`. The header says `charset=UTF-8`. The KK date line shows "желтоқсан". | AC-03, AC-02 |
+| T-20 | Deployed-site checks | 1) Run Lighthouse in Desktop mode, Performance, on home. 2) Run curl T-20 for a page without images. 3) In DevTools → Network, read the total transferred. 4) Check that no third-party requests or cookies appear. | Performance is 90 or more. The page is under 200 KB. There are no analytics or other external domains. | none (checks NFR-06 and NFR-04) |
+
+## curl commands
+
+# T-02: date lines in page order (they should go down in time)
+c "$SITE/?lang=en" | grep -oE '(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, [A-Z][a-z]+ [0-9]{1,2}(st|nd|rd|th), [0-9]{4} · [0-9]{1,2}:[0-9]{2}(am|pm)'
+
+# T-04: language cookie and html lang (replace "lang" with your cookie's real name)
+c -D - -o /dev/null "$SITE/?lang=kk" | grep -i '^set-cookie'   # Expires about 1 year ahead, or Max-Age=31536000
+curl -s -b "$CK; lang=ru" "$SITE/" | grep -o '<html[^>]*>'      # expect lang="ru"
+
+# T-11: dangerous markup must be gone (expect 0)
+c "$SITE/<post-url>" | grep -ciE 'onclick|onerror|javascript:|<script>alert'
+
+# T-12: no session means redirect and nothing saved
+c -o /dev/null -w '%{http_code} -> %{redirect_url}\n' "$SITE/admin/"
+c -o /dev/null -w '%{http_code} -> %{redirect_url}\n' -X POST \
+  --data-urlencode 'title=hacked' --data-urlencode 'body=hacked' "$SITE/<save-endpoint>"
+
+# T-13: real 404 status
+c -o /dev/null -w '%{http_code}\n' "$SITE/<draft-url>"
+c -o /dev/null -w '%{http_code}\n' "$SITE/<missing-post-url>"
+
+# T-18: HTTPS redirect and no exposed files
+curl -sI http://karim.lovestoblog.com/ | grep -iE '^(HTTP|location)'
+for p in .git/config .env config.php includes/config.php; do
+  printf '%s ' "$p"; c -o /dev/null -w '%{http_code} %{size_download}B\n' "$SITE/$p"; done
+
+# T-19: charset header
+c -D - -o /dev/null "$SITE/?lang=kk" | grep -i '^content-type'
+
+# T-20: HTML size in bytes (expect under 200000)
+c -o /dev/null -w '%{size_download}\n' "$SITE/<privacy-url>"
+
+For T-18, `config.php` may return 200 with 0 bytes. That's fine because the PHP runs and prints nothing. It only fails if source code is visible.
+
+## AC coverage
+
+| AC | Tests |
+|---|---|
+| AC-01 | T-01 |
+| AC-02 | T-02, T-19 |
+| AC-03 | T-03, T-04, T-07, T-17, T-19 |
+| AC-04 | T-08, T-17 |
+| AC-05 | T-11 |
+| AC-06 | T-12, T-18 |
+| AC-07 | T-14 |
+| AC-08 | T-09, T-16, T-17 |
+| AC-09 | T-05, T-06, T-16, T-17 |
+| AC-10 | T-07, T-13 |
+| AC-11 | T-10 |
+| AC-12 | T-15, T-18 |
+
+## What can be automated
+
+| Tool | Tests | Notes |
+|---|---|---|
+| **Lighthouse** (Chrome DevTools) | T-16 (accessibility 90+, labels, alt, contrast), T-20 (performance 90+, page weight); parts of T-05/T-06 (mobile viewport, tap targets) | Run it from DevTools so it uses your browser's `__test` cookie. Web-based PageSpeed Insights may be blocked by the InfinityFree check. Lighthouse can't test keyboard use or the menu button, so do those by hand. |
+| **W3C HTML validator** | T-03 (`<html lang>`), T-16 (labels and alt), T-19 (`<meta charset>`) | "Validate by URI" will probably get the `aes.js` page. Use "Validate by direct input" and paste View Source for each page and each language. |
+| **Link checker** (W3C Link Checker, or `lychee`/`linkchecker`) | T-07; it also finds the 404s for T-13 | The online W3C checker will be blocked. Run it locally with the cookie, e.g. `lychee --header "Cookie: $CK" "$SITE/?lang=kk"`. Public pages only, since it can't log in. |
+
+The other tests need a person: T-01, T-02 (checking the date wording), T-08, T-09, T-10, T-11, T-14, T-15, T-17 and parts of T-18 (cookie flags). The curl commands give you exact pass/fail results for T-04, T-11, T-12, T-13, T-18, T-19 and T-20.
+
+## Two things to watch for
+- **AC-11:** a message containing only `<b>hi</b>` is 9 characters. FR-10 needs at least 10, so it gets rejected before you can test how admin displays it. Use a longer message, as in T-10.
+- **AC-05:** also watch the admin live preview. If the preview inserts the raw HTML before sanitizing, `<img onerror>` can run in your admin session even though the public page is clean. T-11 step 2 checks this.
 ```
 
 ### My evaluation
 
 <!-- Write below this line -->
+
+I removed only the lines with three backticks around the curl commands. The plan was good and covers all nine categories and every AC, so I used it as the base of report section 7.2, but shorter, and I ran every test myself. Two useful warnings: a message with only <b>hi</b> is under 10 characters, so AC-11 needs a longer message, and InfinityFree blocks curl with a JavaScript cookie check, so deployed tests must run in a browser or with the __test cookie. One mistake: T-02 expects the old Kazakh date order, because the file I gave it was from CP2; after the translation review the Kazakh date is 2026 жылғы 6 желтоқсан. I also did not use the 31-minute idle test as a separate test.
 
 ---
 
@@ -354,26 +466,61 @@ I removed only the lines with three backticks around the code examples, the text
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | refactoring |
+| Tool and model | Claude Code (claude -p, a new chat, could edit a copy of the files), Claude Opus 5.5 |
+| Date | 2026-12-07 |
+| Context given (files, requirements, constraints) | A copy of site/ after the review fixes (commit 1724710) with AGENTS.md for the code style; the review finding 17 about the copied error code in contact.php and admin/edit.php was described in the prompt. |
 
 ### Prompt
 
 ```text
-(paste here)
+Refactor my PHP blog in site/ (PHP 8, no framework). Problem from a code review: site/contact.php and site/admin/edit.php each build the same form error markup in their own slightly different way: the error summary box at the top (role="alert", a list of links to the fields), the error text under a field, and the aria-describedby / aria-invalid attributes on the inputs. Move this into small shared helper functions in site/inc/helpers.php (for example error_summary(), field_error(), field_aria()) and use them in both pages. Rules: keep the HTML output and the CSS classes the same, keep escaping with the e() function, keep the texts in the language files, do not change any other behaviour, keep the code style of the project (see site/AGENTS.md). After the change, list exactly what you changed in each file.
 ```
 
 ### Response
 
 ```text
-(paste here)
+Both pages now use three shared helpers in `site/inc/helpers.php` for the error markup. I couldn't run PHP in this session, so I haven't run the syntax check (`php -l`) or opened the pages. I did search the code and found no leftover references to the old local helpers.
+
+**Most of the HTML output is unchanged, but one part of `contact.php` is different.** Both pages now share one rule for the accessibility attributes, and I used the editor's version. On the contact form, when a field has an error:
+- `aria-describedby` now comes before `aria-invalid` (it used to be the other way round). Browsers treat both the same.
+- On the message field the order of the ids changed from `message-error message-hint` to `message-hint message-error`. A screen reader now reads the hint first, then the error, which is how the editor already works.
+
+Keeping the old contact order would need an extra option in the helper, and the reviewer flagged exactly this difference. If you'd rather keep it anyway, tell me and I'll add the option.
+
+The other difference is whitespace. The summary box and the error line under a field are now built as one line each, so the spaces and line breaks between tags in `contact.php` changed. The tags, attributes, CSS classes and texts are the same, and the editor page already built its error lines this way.
+
+## `site/inc/helpers.php`
+- Added `form errors` to the description comment at the top of the file.
+- Added three functions just before `page_header()`. Each one returns a string and escapes every value with `e()`:
+  - **`error_summary(array $errors, string $heading, array $targets = []): string`** returns `''` when there are no errors. Otherwise it returns the `<div class="error-summary" role="alert" tabindex="-1" id="error-summary">` box with the heading and a list of errors in the order of `$errors`. The `form` error is plain text and every other error links to `#<field>`. `$targets` lets an error link to a different field.
+  - **`field_error(array $errors, string $field): string`** returns `<p class="field-error" id="<field>-error">…</p>`, or `''` if the field has no error.
+  - **`field_aria(array $errors, string $field, string $hintId = ''): string`** returns ` aria-describedby="<hint> <field>-error"` (only the ids that apply) and then ` aria-invalid="true"` if the field has an error.
+
+## `site/contact.php`
+- Removed `$fieldOrder` and the `$invalid` closure.
+- Replaced the summary box block with `<?= error_summary($errors, t('contact.errors_heading')) ?>`. Errors still appear as before: the form error alone, or name, email, message in that order. That order already comes from `MessageRepository::validate()`, so the fixed order list wasn't needed.
+- On the name, email and message fields:
+  - `$invalid('…')` became `field_aria($errors, '…')`, with `'message-hint'` added for the message field.
+  - The `<?php if (isset($errors['…'])): ?> <p class="field-error" …> <?php endif; ?>` blocks became `<?= field_error($errors, '…') ?>`.
+
+## `site/admin/edit.php`
+- Removed the `$fieldError` and `$describedBy` closures.
+- Replaced the summary box block with `<?= error_summary($errors, t('edit.errors_heading'), ['post' => 'title_' . $activeLang]) ?>`. The "post is empty" error still links to the title of the active language.
+- `$describedBy(...)` became `field_aria($errors, ...)` for `published_at`, `title_<lang>` and `body_<lang>`. The body field still passes `'body-help-' . $code`.
+- `$fieldError(...)` became `field_error($errors, ...)` for the same three fields.
+- Output is identical apart from whitespace.
+
+The language files, CSS and JS are unchanged, and the ids the JS uses (`error-summary` and the `#field` links) are the same. `admin/login.php` has similar error code of its own, but I left it alone because it wasn't part of the task.
+
+Please run `find . -name '*.php' -print0 | xargs -0 -n1 php -l` in `site/` and submit both forms with errors (AC-08) before you release.
 ```
 
 ### My evaluation
 
 <!-- Write below this line -->
+
+The refactoring was right: three helpers (error_summary, field_error, field_aria) in inc/helpers.php replace two closures in edit.php and one closure and a list in contact.php, 61 lines removed and 54 added. It told me honestly that it could not run PHP and that the order of the aria-describedby ids on the contact form changed. I accepted that change, because the hint is now read before the error, like in the editor. I checked it myself: php -l gives no errors, a contact form with a wrong e-mail and a short message shows the error box and the field errors in Kazakh, and the editor shows the new image alt error. It left admin/login.php alone, which was correct for this task.
 
 ---
 

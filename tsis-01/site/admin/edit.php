@@ -124,14 +124,6 @@ foreach (I18n::LANGS as $code) {
         break;
     }
 }
-$fieldError = static function (string $field) use ($errors): string {
-    return isset($errors[$field]) ? '<p class="field-error" id="' . e($field) . '-error">' . e($errors[$field]) . '</p>' : '';
-};
-$describedBy = static function (string $field, string $extra = '') use ($errors): string {
-    $ids = trim($extra . (isset($errors[$field]) ? ' ' . $field . '-error' : ''));
-    $attr = $ids !== '' ? ' aria-describedby="' . e($ids) . '"' : '';
-    return $attr . (isset($errors[$field]) ? ' aria-invalid="true"' : '');
-};
 $allowedTags = implode(', ', array_map(static fn (string $tag): string => '<' . $tag . '>', Sanitizer::TAGS));
 $previewUtc = DateFormatter::fromInputValue($values['published_at']);
 
@@ -174,20 +166,7 @@ endif;
   <p><span class="badge <?= $existing['status'] === PostRepository::PUBLISHED ? 'badge-published' : 'badge-draft' ?>"><?= e(t('edit.status_now', ['status' => t('status.' . ($existing['status'] === PostRepository::PUBLISHED ? 'published' : 'draft'))])) ?></span></p>
 <?php endif; ?>
 
-<?php if ($errors !== []): ?>
-  <div class="error-summary" role="alert" tabindex="-1" id="error-summary">
-    <h2><?= e(t('edit.errors_heading')) ?></h2>
-    <ul>
-      <?php foreach ($errors as $field => $message): ?>
-        <?php if ($field === 'form'): ?>
-          <li><?= e($message) ?></li>
-        <?php else: ?>
-          <li><a href="#<?= e($field === 'post' ? 'title_' . $activeLang : $field) ?>"><?= e($message) ?></a></li>
-        <?php endif; ?>
-      <?php endforeach; ?>
-    </ul>
-  </div>
-<?php endif; ?>
+<?= error_summary($errors, t('edit.errors_heading'), ['post' => 'title_' . $activeLang]) ?>
 
 <div class="editor-layout">
   <form id="post-form" class="form editor-form" method="post" action="<?= e(url('admin/edit.php')) ?>"
@@ -201,8 +180,8 @@ endif;
     <div class="field">
       <label for="published_at"><?= e(t('edit.published_at')) ?></label>
       <input type="datetime-local" id="published_at" name="published_at" step="60" required
-             value="<?= e($values['published_at']) ?>"<?= $describedBy('published_at') ?>>
-      <?= $fieldError('published_at') ?>
+             value="<?= e($values['published_at']) ?>"<?= field_aria($errors, 'published_at') ?>>
+      <?= field_error($errors, 'published_at') ?>
     </div>
 
     <div class="lang-tabs" role="tablist" aria-label="<?= e(t('edit.lang_tabs')) ?>" hidden>
@@ -220,15 +199,15 @@ endif;
           <div class="field">
             <label for="title_<?= e($code) ?>"><?= e(t('edit.post_title', ['lang' => $langName])) ?></label>
             <input type="text" id="title_<?= e($code) ?>" name="title_<?= e($code) ?>" maxlength="<?= TITLE_MAX ?>"
-                   lang="<?= e($code) ?>" value="<?= e($values['title_' . $code]) ?>"<?= $describedBy('title_' . $code) ?>>
-            <?= $fieldError('title_' . $code) ?>
+                   lang="<?= e($code) ?>" value="<?= e($values['title_' . $code]) ?>"<?= field_aria($errors, 'title_' . $code) ?>>
+            <?= field_error($errors, 'title_' . $code) ?>
           </div>
           <div class="field">
             <label for="body_<?= e($code) ?>"><?= e(t('edit.body', ['lang' => $langName])) ?></label>
             <p class="hint" id="body-help-<?= e($code) ?>"><?= e(t('edit.allowed_help', ['tags' => $allowedTags])) ?></p>
             <textarea id="body_<?= e($code) ?>" name="body_<?= e($code) ?>" rows="16" class="code" lang="<?= e($code) ?>"
-                      spellcheck="true"<?= $describedBy('body_' . $code, 'body-help-' . $code) ?>><?= e($values['body_' . $code]) ?></textarea>
-            <?= $fieldError('body_' . $code) ?>
+                      spellcheck="true"<?= field_aria($errors, 'body_' . $code, 'body-help-' . $code) ?>><?= e($values['body_' . $code]) ?></textarea>
+            <?= field_error($errors, 'body_' . $code) ?>
           </div>
         </fieldset>
       </div>

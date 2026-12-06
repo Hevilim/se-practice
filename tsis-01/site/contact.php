@@ -33,11 +33,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 }
 
-$fieldOrder = ['name', 'email', 'message'];
-$invalid = static fn (string $field): string => isset($errors[$field])
-    ? ' aria-invalid="true" aria-describedby="' . $field . '-error' . ($field === 'message' ? ' message-hint' : '') . '"'
-    : ($field === 'message' ? ' aria-describedby="message-hint"' : '');
-
 page_header([
     'title' => t('contact.title'),
     'description' => t('contact.description'),
@@ -57,21 +52,7 @@ page_header([
   <?php else: ?>
     <p><?= e(t('contact.or_form')) ?></p>
 
-    <?php if ($errors !== []): ?>
-      <div class="error-summary" role="alert" tabindex="-1" id="error-summary">
-        <h2><?= e(t('contact.errors_heading')) ?></h2>
-        <ul>
-          <?php if (isset($errors['form'])): ?>
-            <li><?= e($errors['form']) ?></li>
-          <?php endif; ?>
-          <?php foreach ($fieldOrder as $field): ?>
-            <?php if (isset($errors[$field])): ?>
-              <li><a href="#<?= e($field) ?>"><?= e($errors[$field]) ?></a></li>
-            <?php endif; ?>
-          <?php endforeach; ?>
-        </ul>
-      </div>
-    <?php endif; ?>
+    <?= error_summary($errors, t('contact.errors_heading')) ?>
 
     <form class="form" method="post" action="<?= e(url('contact.php')) ?>" novalidate>
       <?= Csrf::field() ?>
@@ -79,28 +60,22 @@ page_header([
       <div class="field">
         <label for="name"><?= e(t('contact.name')) ?></label>
         <input type="text" id="name" name="name" maxlength="100" autocomplete="name" required
-               value="<?= e($values['name']) ?>"<?= $invalid('name') ?>>
-        <?php if (isset($errors['name'])): ?>
-          <p class="field-error" id="name-error"><?= e($errors['name']) ?></p>
-        <?php endif; ?>
+               value="<?= e($values['name']) ?>"<?= field_aria($errors, 'name') ?>>
+        <?= field_error($errors, 'name') ?>
       </div>
 
       <div class="field">
         <label for="email"><?= e(t('contact.email')) ?></label>
         <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required
-               value="<?= e($values['email']) ?>"<?= $invalid('email') ?>>
-        <?php if (isset($errors['email'])): ?>
-          <p class="field-error" id="email-error"><?= e($errors['email']) ?></p>
-        <?php endif; ?>
+               value="<?= e($values['email']) ?>"<?= field_aria($errors, 'email') ?>>
+        <?= field_error($errors, 'email') ?>
       </div>
 
       <div class="field">
         <label for="message"><?= e(t('contact.message')) ?></label>
         <p class="hint" id="message-hint"><?= e(t('contact.message_hint')) ?></p>
-        <textarea id="message" name="message" rows="8" minlength="10" maxlength="2000" required<?= $invalid('message') ?>><?= e($values['message']) ?></textarea>
-        <?php if (isset($errors['message'])): ?>
-          <p class="field-error" id="message-error"><?= e($errors['message']) ?></p>
-        <?php endif; ?>
+        <textarea id="message" name="message" rows="8" minlength="10" maxlength="2000" required<?= field_aria($errors, 'message', 'message-hint') ?>><?= e($values['message']) ?></textarea>
+        <?= field_error($errors, 'message') ?>
       </div>
 
       <div class="hp" aria-hidden="true">
