@@ -42,15 +42,15 @@ At least 8 functional requirements:
 | ID | Functional requirement |
 | --- | --- |
 | FR-01 | The home page shows the blog feed, newest post first, and a short about me block. |
-| FR-02 | Every post in the feed and on its own page starts with a date and time line, like Sunday, December 6th, 2026 · 8:13pm, written in the current language. |
+| FR-02 | Every post in the feed and on its own page starts with a date and time line, like Sunday, December 6th, 2026 · 8:13pm, written in the current language. In Kazakh and Russian the date uses their own form, for example 6 желтоқсан 2026, жексенбі · 20:13 and воскресенье, 6 декабря 2026 · 20:13. The time is the publish time in Almaty time (UTC+5). |
 | FR-03 | Every post has its own page with a link back to the blog. |
 | FR-04 | The about me page shows my name, my study (Information Systems, 3rd year, KBTU), my school (Lyceum No. 71, physics and maths) and my interests. |
-| FR-05 | Every page has a language switch for Kazakh, Russian and English. It opens the same page in the new language and remembers the choice. |
+| FR-05 | Every page has a language switch for Kazakh, Russian and English. It opens the same page in the new language and remembers the choice in a cookie for one year. |
 | FR-06 | The owner can log in to the admin area with a password and log out. |
-| FR-07 | The owner can create, edit, publish and delete posts. The post text is basic HTML, and a live preview shows the result while typing. |
-| FR-08 | The server keeps only allowed HTML tags in a post (for example b, i, a, p, ul, li) and removes scripts and event attributes. |
-| FR-09 | A post can have text in one, two or three languages. If the current language is missing, the site shows another version with a note. |
-| FR-10 | The contact page has a form (name, e-mail, message). It checks the input and saves the message. The owner reads messages in the admin area. |
+| FR-07 | The owner can create, edit, publish and delete posts. A post can be a draft: a draft is not in the feed and its address gives 404. Delete asks for a confirmation. The post text is basic HTML, and a live preview shows the result while typing. |
+| FR-08 | The server keeps only these HTML tags in a post: b, strong, i, em, u, s, p, br, h3, blockquote, code, pre, ul, ol, li, a and img. The only attributes kept are href on a (http, https or mailto only) and src and alt on img (https only). Everything else, for example script tags, onclick and javascript: links, is removed. |
+| FR-09 | A post can have text in one, two or three languages. If the current language is missing, the site shows the first version that exists in the order English, Russian, Kazakh, with the note This post is only available in (language). Every language version has its own title. |
+| FR-10 | The contact page has a form (name, e-mail, message). It checks the input: all fields are needed, the name is at most 100 characters, the e-mail must look like an e-mail, the message is 10 to 2000 characters. A hidden trap field stops simple spam bots. The message is saved, and the owner reads and deletes messages in the admin area. E-mail alerts are not possible because InfinityFree does not allow PHP mail. |
 | FR-11 | The privacy page says what the site stores and what it does not. |
 | FR-12 | A missing page or post shows a 404 page in the current language with a link home. |
 
@@ -63,9 +63,10 @@ privacy, security, performance, maintainability: all seven covered between them.
 | NFR-02 | Usability | Every public page is at most 2 clicks from the home page. The live preview updates in less than 1 second after typing. |
 | NFR-03 | Accessibility | Lighthouse accessibility score is 90 or more on the home, post and contact pages. Every image has alt text, every form field has a label, and the site works with the keyboard. |
 | NFR-04 | Privacy | No student ID, phone, address, grades or documents on the site. The contact form stores only name, e-mail and message. No analytics and no third-party cookies. |
-| NFR-05 | Security | HTTPS only. The admin password is stored only as a hash. Every form that changes data has a CSRF token. All SQL uses prepared statements. After 5 wrong passwords the login is blocked for 15 minutes. No secrets in git. |
+| NFR-05 | Security | HTTPS only. The admin password is stored only as a hash. Every form that changes data has a CSRF token. All SQL uses prepared statements. After 5 wrong passwords from one IP address the login is blocked for 15 minutes for that address. The session cookie is HttpOnly, Secure and SameSite=Lax, the session id changes at login, and the session ends after 30 minutes without activity. No secrets in git. |
 | NFR-06 | Performance | Lighthouse performance score is 90 or more on desktop for the home page. A page without images is less than 200 KB. |
-| NFR-07 | Maintainability | All interface texts are in one file per language (lang/kk.php, lang/ru.php, lang/en.php). Header and footer are one shared template. site/AGENTS.md explains the rules. |
+| NFR-07 | Maintainability | All interface texts are in one file per language (lang/kk.php, lang/ru.php, lang/en.php). Header and footer are one shared template. site/AGENTS.md has the sections scope, commands, conventions and acceptance criteria. |
+| NFR-08 | Usability | All pages and the database use UTF-8 (utf8mb4 in MySQL), so the Kazakh letters ә ғ қ ң ө ұ ү һ і are shown and saved correctly. |
 
 ### 2.3 User stories and acceptance criteria
 
@@ -91,8 +92,11 @@ At least one criterion per story, in Given / When / Then:
 | AC-04 | US-04 | the owner is logged in and opens the editor | they type <b>Hi everybody</b> in the text field | the preview shows Hi everybody in bold at once, and after Publish the post is on the home page |
 | AC-05 | US-04 | the owner saves a post with a script tag and an onclick attribute | anyone opens that post | no script runs and the script tag and the onclick attribute are not in the page |
 | AC-06 | US-05 | a visitor who is not logged in | they open /admin/ or send a save request | they are sent to the login page and nothing is saved |
-| AC-07 | US-05 | 5 wrong passwords in a row | someone tries a 6th time, even with the right password | the login is blocked for 15 minutes with a message |
+| AC-07 | US-05 | 5 wrong passwords in a row from one IP address | someone tries a 6th time, even with the right password | the login is blocked for 15 minutes with a message |
 | AC-08 | US-06 | the contact form with an empty message or a wrong e-mail | the visitor presses Send | an error message in the current language is shown and nothing is saved; with correct data a thank-you message is shown and the message is saved |
+| AC-10 | US-04 | the owner saved a post as a draft | a visitor opens the home page or the address of that post | the draft is not in the feed and its address shows the 404 page |
+| AC-11 | US-06 | a visitor sent a message with <b>hi</b> in it | the owner opens the messages in the admin area | the message is shown as plain text <b>hi</b>, not as bold text |
+| AC-12 | US-05 | the owner is logged in | they press Log out and then open /admin/ | they see the login page, not the admin area |
 | AC-09 | US-07 | a phone screen 375 px wide | the visitor opens any public page | there is no horizontal scroll and the menu button opens the menu |
 
 ### 2.4 Backlog
@@ -113,6 +117,7 @@ At least one criterion per story, in Given / When / Then:
 | Post text in three languages with a fallback note | US-03, FR-09 | should | 2 | planned |
 | Deploy to InfinityFree with HTTPS, tests on the live site | NFR-05, NFR-06 | must | 2 | planned |
 | Dark theme | NFR-02 | could | 3 | planned |
+| Pages in the feed (10 posts per page) | US-02, FR-01 | could | 3 | planned |
 
 ### 2.5 Checkpoints
 
@@ -121,7 +126,7 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | | | | |
+| CP1 Requirements | 2026-12-06 | 6879d56 | none | The first baseline: 12 FR, 7 NFR, 7 user stories, 9 acceptance criteria, the backlog in 3 iterations, the content inventory, the privacy decisions, the risks and the contact method. |
 | CP2 Design | | | | |
 | CP3 Prototype | | | | |
 | CP4 Quality | | | | |
@@ -188,29 +193,41 @@ There is a contact form and my e-mail karimaliyev@proton.me. The form asks only 
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+karim.lovestoblog.com
+├── /                  Home: blog feed, newest first, and an about me block
+│   └── /post.php?id=N One post
+├── /about.php         About me
+├── /contact.php       Contact form and e-mail
+├── /privacy.php       Privacy statement
+├── /404.php           Not found
+└── /admin/            Only for the owner (login needed)
+    ├── login.php      Password login
+    ├── index.php      Dashboard: posts and messages
+    ├── edit.php       Post editor with live preview
+    └── logout.php     Log out
+Every public page: ?lang=kk | ru | en (the switch keeps the same page)
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | design/wireframe-desktop.svg |
+| Mobile | design/wireframe-mobile.svg |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | use-case and sequence | design/use-case.puml, design/sequence-publish.puml |
+| Structure | component | design/component.puml |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | One PHP file per page. Every page loads inc/bootstrap.php, which loads config.php, the language file and the helpers. The shared parts are inc/header.php and inc/footer.php. The core parts are Auth, Csrf, Sanitizer, PostRepository, MessageRepository and DateFormatter. |
+| Navigation | A header on every public page with Blog, About and Contact, the language switch, and a menu button on phones. The footer has the privacy link. The admin area has its own small menu: Dashboard, New post, Log out. |
+| Language switching | The switch adds ?lang=kk, ru or en to the current address, so the same page opens in the new language. The choice is saved in a cookie for one year. Without a choice the site uses the browser language, else English. All interface texts are in lang/kk.php, lang/ru.php and lang/en.php, read by a t() function. |
+| Storage | MySQL on InfinityFree with three tables: posts (a title and a body for each language, the publish time, draft or published), messages, and login_attempts. config.php keeps the database settings and the password hash, and it is not in git. |
 
 ### 4.4 Design decisions
 
@@ -218,8 +235,10 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | PHP and MySQL, with posts saved in a database and written in an admin editor | A static site where I add posts as HTML files and upload them | I can write a post from any browser without touching the code, but I need a login, a database and more security work |
+| 2 | Language by a ?lang= parameter and a cookie, all texts in one file per language | Three copies of every page in /kk/, /ru/ and /en/ folders | One page file for all languages is easier to change, but the address does not show the language unless the parameter is there |
+| 3 | Clean the post HTML on the server with my own allow-list | Let the owner write any HTML because only I can log in | It is safer if my session is stolen, but some HTML like tables or iframes will not work |
+| 4 | Plain CSS and system fonts, no framework | Bootstrap or Tailwind | The site is small and fast and needs no licence, but I write the mobile layout myself |
 
 ### 4.5 Reused components
 
@@ -228,7 +247,7 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
+| none | No template, CSS framework, icon set, web font or library. Only PHP's own functions and system fonts. | |
 
 ---
 
