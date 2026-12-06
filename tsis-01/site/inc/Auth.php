@@ -53,6 +53,14 @@ final class Auth
         if ($this->passwordHash === '') {
             return ['status' => self::NOT_CONFIGURED, 'minutes' => 0];
         }
+        // Review finding 1: save this try BEFORE the slow password check, then count.
+        // Parallel requests cannot all pass the check before any failure is saved.
+        $attemptId = $this->recordFailure($ip);
+        if ($this->countRecent($ip, $now) > LOGIN_MAX_FAILURES) {
+            $this->deleteAttempt($attemptId);
+            $wait = max(1, $this->secondsBlocked($ip, $now));
+            return ['status' => self::BLOCKED, 'minutes' => (int) ceil($wait / 60)];
+        }
         if (password_verify($password, $this->passwordHash)) {
             $this->clearFailures($ip);
             start_session();
@@ -62,7 +70,6 @@ final class Auth
             return ['status' => self::OK, 'minutes' => 0];
         }
 
-        $this->recordFailure($ip);
         $wait = $this->secondsBlocked($ip, $now);
         if ($wait > 0) {
             return ['status' => self::BLOCKED, 'minutes' => (int) ceil($wait / 60)];
@@ -87,7 +94,7 @@ final class Auth
 
     /**
      * Seconds left in the block: 5 failures within 15 minutes block the IP
-     * until 15 minutes after the oldest of those 5.
+     * until 15 minutes after the newest of those 5 (review finding 2).
      */
     private function secondsBlocked(string $ip, int $now): int
     {
@@ -100,14 +107,28 @@ final class Auth
         if (count($rows) < LOGIN_MAX_FAILURES) {
             return 0;
         }
-        $oldest = strtotime(end($rows) . ' UTC');
-        return $oldest === false ? LOGIN_BLOCK_SECONDS : max(0, $oldest + LOGIN_BLOCK_SECONDS - $now);
+        $newest = strtotime(reset($rows) . ' UTC');
+        return $newest === false ? LOGIN_BLOCK_SECONDS : max(0, $newest + LOGIN_BLOCK_SECONDS - $now);
     }
 
-    private function recordFailure(string $ip): void
+    private function recordFailure(string $ip): int
     {
         $stmt = $this->db->prepare('INSERT INTO login_attempts (ip, attempted_at) VALUES (:ip, :at)');
         $stmt->execute([':ip' => $ip, ':at' => utc_now()]);
+        return (int) $this->db->lastInsertId();
+    }
+
+    private function countRecent(string $ip, int $now): int
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM login_attempts WHERE ip = :ip AND attempted_at > :since');
+        $stmt->execute([':ip' => $ip, ':since' => gmdate('Y-m-d H:i:s', $now - LOGIN_BLOCK_SECONDS)]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    private function deleteAttempt(int $id): void
+    {
+        $stmt = $this->db->prepare('DELETE FROM login_attempts WHERE id = :id');
+        $stmt->execute([':id' => $id]);
     }
 
     /** Privacy page: failed attempts are kept for about one day. Called on login and on the dashboard. */

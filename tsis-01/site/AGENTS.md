@@ -1,7 +1,7 @@
 # AGENTS.md: Karim's blog
 
-Instructions for people and AI agents who change this code. Read `../context/requirements.md` and
-`../context/design.md` first. They are the source of truth for FR, NFR and acceptance criteria.
+Instructions for people and AI agents who change this code. Read `../report.md` sections 2 and 4
+and the diagrams in `../design/` first. They are the source of truth for FR, NFR and acceptance criteria.
 
 ## Scope
 
@@ -42,7 +42,7 @@ in phpMyAdmin (see README.md).
   Read texts with `t('key', ['param' => ...])` or `t_list('key')`. Never hard-code UI text in PHP or JS.
   Kazakh text must keep its letters (ә ғ қ ң ө ұ ү һ і), and all files are UTF-8 without a BOM.
 - **Dates:** the database stores UTC (`Y-m-d H:i:s`, made in PHP, never `NOW()`). Show dates only through
-  `DateFormatter` (Asia/Almaty). Month and weekday names and the pattern live in the language files. Do not
+  `DateFormatter` (Almaty time, fixed UTC+5 as `Etc/GMT-5`). Month and weekday names and the pattern live in the language files. Do not
   use the intl extension. `assets/editor.js` mirrors the same tokens.
 - **SQL:** only in `PostRepository`, `MessageRepository` and `Auth`, always as PDO prepared statements with
   bound values. Write portable SQL that runs on both MySQL and SQLite. If you change the schema, update

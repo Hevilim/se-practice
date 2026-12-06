@@ -107,6 +107,7 @@ return [
     'validation.body_missing' => 'Нет текста для версии: {lang}.',
     'validation.title_too_long' => 'Заголовок ({lang}) должен быть не длиннее 200 символов.',
     'validation.body_too_long' => 'Текст ({lang}) слишком длинный.',
+    'validation.img_alt_missing' => 'У каждой картинки ({lang}) должен быть короткий alt-текст, например <img src="..." alt="Моя шахматная доска">.',
 
     // ---- Конфиденциальность (FR-11) ------------------------------------------
     'privacy.title' => 'Конфиденциальность',
@@ -183,7 +184,6 @@ return [
     'dash.untitled' => '(без заголовка)',
     'dash.msg_from' => 'От',
     'dash.msg_delete_confirm' => 'Удалить это сообщение?',
-    'dash.saved' => 'Запись сохранена.',
     'dash.deleted' => 'Запись удалена.',
     'dash.msg_deleted' => 'Сообщение удалено.',
     'status.draft' => 'Черновик',

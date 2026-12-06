@@ -12,7 +12,7 @@ Plain PHP 8 and MySQL for free InfinityFree hosting, with no framework, Composer
   After 5 wrong passwords an IP is blocked for 15 minutes. The session cookie is HttpOnly, SameSite=Lax and
   Secure (on HTTPS) and ends after 30 minutes without activity.
 
-The requirements and design are in `../context/` (requirements.md, design.md, UML and wireframes).
+The requirements and design are in `../report.md` (sections 2 and 4) and `../design/` (UML and wireframes).
 
 ## Folder structure
 
@@ -101,10 +101,8 @@ change `ErrorDocument` and the `RedirectMatch` line in `.htaccess` to match.
   Scripts such as curl and some checkers may not.
 - Upload `.htaccess` files in **text/ASCII** mode. `php_value` lines are not allowed in `.htaccess` there,
   so all PHP settings are made in code instead.
-- Time zone: the site uses `Asia/Almaty`. Since 1 March 2024 Almaty is UTC+5. PHP needs time-zone data from
-  2024 or later (tzdata 2024a+); with older data Almaty shows as UTC+6. To check, run
-  `php -r 'echo (new DateTime("now", new DateTimeZone("Asia/Almaty")))->format("P"), PHP_EOL;'`, which should
-  print `+05:00`. On the host, publish a test post and compare its time line with the clock.
+- Time zone: Almaty is UTC+5 since 1 March 2024. The site uses the fixed zone `Etc/GMT-5` (that is UTC+5),
+  so it does not depend on how new the host's time-zone data is.
 - The login limit uses `REMOTE_ADDR` only, because forwarded headers can be faked.
 - HTTPS is detected from `$_SERVER['HTTPS']`, port 443 or `X-Forwarded-Proto`. If the site ever ends up in
   a redirect loop after you set `force_https => true`, set it back to `false` and use `phpinfo()` to see which

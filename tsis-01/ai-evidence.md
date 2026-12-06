@@ -158,26 +158,168 @@ The response is the summary the chat printed at the end; the code it wrote is th
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | review |
+| Tool and model | Claude Code (claude -p, a new chat, read-only tools), Claude Opus 5.5 |
+| Date | 2026-12-07 |
+| Context given (files, requirements, constraints) | A copy of site/ at the first output (commit d7f2d7f) and requirements.md (report section 2: FR, NFR, stories, AC). The prompt has the repository map and the four review areas. The chat could only read files. |
 
 ### Prompt
 
 ```text
-(paste here)
+You are reviewing the code of my personal blog website in the folder site/ (PHP 8 + MySQL/SQLite through PDO, plain HTML, CSS and JS, hosted on free InfinityFree). My requirements are in requirements.md (FR-01..FR-12, NFR-01..NFR-08, user stories US-01..US-07 and acceptance criteria AC-01..AC-12). Repository map: pages in site/*.php and site/admin/*.php, shared code in site/inc/ (Auth, Csrf, Sanitizer, PostRepository, MessageRepository, DateFormatter, i18n, helpers, header, footer), texts in site/lang/kk.php, ru.php, en.php, assets in site/assets/, schemas in site/sql/.
+
+Review the code against: 1) my requirements and acceptance criteria (say which FR, NFR or AC is not met), 2) security (XSS, the HTML sanitizer, CSRF, SQL injection, session and login handling, the login attempt limit, secrets, .htaccess protection), 3) accessibility (labels, alt, contrast, keyboard, lang attributes), 4) maintainability (duplication, dead code, structure). Do not change any files. Give a numbered list of findings, most important first. For each finding give the file and line, what is wrong, why it matters, and a concrete fix. Mark each one as high, medium or low.
 ```
 
 ### Response
 
 ```text
-(paste here)
+I found no high-risk XSS or SQL injection problem. The most serious issue is that the 5-tries login limit can be bypassed with parallel requests. This was a read-only review and I changed no files. I also did not run the site, Lighthouse or the acceptance tests, so the accessibility and performance points are judged from the code only.
+
+## Findings, most important first
+
+**1. High: the login limit can be bypassed with parallel requests (NFR-05, AC-07)**
+`site/inc/Auth.php:46-65`. `attempt()` first checks the counter (`secondsBlocked`, line 48), then runs `password_verify` (line 56, which takes about 50–100 ms), and only then saves the failure (line 65). If an attacker sends 50 requests at the same time, each from its own session and CSRF token, all 50 read "fewer than 5 failures" before any of them is saved. They get 50 guesses instead of 5. This defeats the control for your top risk, "someone could break the admin login".
+**Fix:** save the try first, then count, then check the password:
+$attemptId = $this->recordFailure($ip);                    // reserve this try first
+if ($this->countRecent($ip, $now) > LOGIN_MAX_FAILURES) {  // > 5, so the 5th try can still succeed
+    $this->deleteAttempt($attemptId);                      // blocked tries don't extend the block
+    return ['status' => self::BLOCKED, ...];
+}
+if (password_verify(...)) { $this->clearFailures($ip); ... }
+
+**2. Medium: the block can last much less than 15 minutes (AC-07)**
+`site/inc/Auth.php:103`. `end($rows)` is the *oldest* of the last 5 failures, so the block ends 15 minutes after the first failure, not the fifth. Failures at 0:00, 0:03, 0:06, 0:09 and 0:14 block the IP for only about 1 minute. AC-07 says 15 minutes.
+**Fix:** use the newest failure instead: `$newest = strtotime(reset($rows) . ' UTC'); return max(0, $newest + LOGIN_BLOCK_SECONDS - $now);`. After that time, all 5 rows have left the window, so the counter starts again from zero.
+
+**3. Medium: HTTPS-only and the Secure cookie depend on one setting (NFR-05)**
+`site/config.example.php:28`, `site/inc/helpers.php:66-69` and `77-88`, `site/.htaccess`.
+- The redirect to HTTPS and the Secure flag on the session cookie only happen when `force_https` is true, or when HTTPS is detected. The example config has it set to false.
+- The redirect is done in PHP, so CSS, JS and the favicon are still served over plain HTTP.
+- `is_https()` trusts `X-Forwarded-Proto`, which the client can set itself.
+
+If you forget the setting, you could log in with a cookie that has no Secure flag.
+**Fix:**
+- Add a server-level redirect to `.htaccess`, then test it on InfinityFree:
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+- In `Auth::attempt()`, refuse to log in when `!cookie_secure() && !config('debug')`.
+
+**4. Medium: the date line depends on the host's time-zone data (FR-02)**
+`site/inc/bootstrap.php:13`, used in `DateFormatter.php:89,108,114` and `footer.php:9`. Almaty moved to UTC+5 on 1 March 2024. A host with tzdata older than 2024a still uses +6, so every post would show the wrong hour. Your README warns about this, but nothing in the code guarantees it.
+**Fix:** use `const APP_TIMEZONE = 'Etc/GMT-5';`. This is a fixed UTC+5 zone in every tzdata version (the minus sign is the POSIX convention). `date_default_timezone_set` accepts it and `DATE_ATOM` prints `+05:00`. Kazakhstan has no daylight saving time, so nothing is lost.
+
+**5. Medium: images get empty alt text automatically (NFR-03 "every image has alt text")**
+`site/inc/Sanitizer.php:38` (`DEFAULTS` adds `alt=""`) and `site/admin/edit.php:84-100` (no check). An image without alt is saved with `alt=""`, which marks it as decorative. Screen readers then skip it. Lighthouse passes this, but the requirement is not met.
+**Fix:** in `edit.php` after `Sanitizer::clean()`, add `if (str_contains($cleanBody, ' alt=""')) $errors['body_'.$code] = t('validation.img_alt_missing', ...)`. The sanitizer always writes attributes in the same form, so this check is reliable. Add the new key to all three language files.
+
+**6. Medium: images from other sites conflict with "no third-party cookies" (NFR-04)**
+`site/inc/Sanitizer.php:33` and the CSP `img-src https:` in `helpers.php:98`. Any https image host can set or read cookies and see the reader's IP and the page they came from. Chrome still sends third-party cookies by default. The privacy page (`lang/en.php:134`) mentions the IP but not cookies.
+**Fix:**
+- Preferred: host the images yourself and only allow your own host in `cleanUrl()` for `img`. Then tighten the CSP to `img-src 'self'`.
+- At minimum: have the sanitizer add `referrerpolicy="no-referrer"` to every `<img>`. These are server-made attributes, not user input, so FR-08 still holds. Also update the privacy text.
+
+**7. Low: the contact form has no rate limit, and the admin list stops at 500 messages (FR-10)**
+`site/contact.php:28-31`, `site/inc/MessageRepository.php:28`. The trap field only stops very simple bots. A script that fills in the CSRF token can store thousands of messages on a free host with a small database quota. Messages after the first 500 do not appear in the admin area, so you cannot read or delete them there.
+**Fix:**
+- Limit messages per IP, for example 5 per hour, with the same table pattern as `login_attempts`.
+- Show the total count in the admin area and add paging, or "delete all older than…".
+
+**8. Low: the heading order jumps on post pages (NFR-03, Lighthouse "heading-order")**
+`site/inc/helpers.php:264` together with `Sanitizer::TAGS`. On `post.php` the title is an `h1`, and the post's `<h3>` subheadings come right after it, skipping `h2`. Lighthouse may lower the post-page score.
+**Fix:** on single post pages, write `h3` from the body as `h2` (add a "single" flag to `clean()` or do it in `render_post`). Or make the single-page title `h1` and the feed titles `h2`, and allow `h2` in posts.
+
+**9. Low: the Blog link is marked as the current page on post pages**
+`site/post.php:21` with `header.php:15`. `aria-current="page"` tells screen readers that the Blog link *is* this page, which is not true on a post.
+**Fix:** let `header.php` output `aria-current="true"` (or `location`) when `$page['active_parent']` is set, and pass that from `post.php`.
+
+**10. Low: language-dependent pages have no `Vary` or `Cache-Control` header**
+`site/inc/helpers.php:90-103`. The same URL gives kk, ru or en depending on the cookie or `Accept-Language`. A cache in between could serve the wrong language, which breaks AC-03.
+**Fix:** in `send_security_headers()`, add `header('Vary: Cookie, Accept-Language');` and `Cache-Control: private, no-cache` for HTML pages.
+
+**11. Low: older posts can be more than 2 clicks from home (NFR-02)**
+`site/index.php:8`. Once there are more than 20 posts, a post on page 3 needs 3 clicks.
+**Fix:** add page-number links (1 2 3 …) instead of only Newer/Older, or an archive page linked from the header.
+
+**12. Low: logout ignores a failed CSRF check without telling you**
+`site/admin/logout.php:12`. An expired token just shows the form again with no message. You might think you logged out when you did not (AC-12).
+**Fix:** on a POST with a bad token, show `t('error.csrf')` in a `role="alert"` box.
+
+**13. Low: language names are in two places, one of them outside the language files (NFR-07)**
+`site/inc/i18n.php:16-20` (`LABELS`) and `lang/*.php` (`lang.name.*`). `edit.php` uses both: line 73 gives the error "title missing for: Kazakh", while line 214 labels the field "Қазақша". NFR-07 and AGENTS.md say all UI text belongs in the language files.
+**Fix:** move the short and full names into the language files, or say in AGENTS.md that these native names are an intended exception. Use one source in `edit.php`.
+
+**14. Low: your personal facts are stored twice**
+`site/index.php:61-69` uses `person.*` and `interest.*`, while `about.php:26` uses `about.interests` and `about.study_text`. If you change one, the home page and the About page will disagree (AC-01).
+**Fix:** use `t_list('about.interests')` (or one shared key) on both pages.
+
+**15. Low: validation limits are repeated in several places**
+- `contact.php:81,90,100` hard-codes `100`, `254`, `10` and `2000`, which also exist as constants in `MessageRepository.php:10-13`.
+- `edit.php:16` has `TITLE_MAX = 200`, which matches `VARCHAR(200)` in the schema.
+- The language files repeat the numbers too (`en.php:89,101,105,110`).
+
+Changing one limit means editing up to six files.
+**Fix:** print the constants into the form markup, and pass the numbers into the texts as `{max}` placeholders.
+
+**16. Low: dead and duplicated layout code**
+- `admin/index.php:25`: the `'saved' => 'dash.saved'` message is never used, because no redirect sends `done=saved`. Its key also sits in all three language files.
+- `edit.php:141`: `'scripts'` is passed to `page_header()`, which ignores it. The scripts are passed again to `page_footer()` (lines 162 and 259).
+- `privacy.php:41`: `active` has to be passed to both the header and the footer.
+
+**Fix:** remove the unused message. Make `page_header()` store `$page` in a static variable so that `page_footer()` reuses it.
+
+**17. Low: the error-display code is copied between contact.php and edit.php**
+`contact.php:36-39,60-74` and `edit.php:124-131,175-188` each build the error summary, the field errors and the `aria-describedby` markup in a slightly different way.
+**Fix:** move them into helpers (`field_error()`, `field_aria()`, `error_summary()`) in `inc/` and use them in both pages.
+
+**18. Low: HTML template inside helpers.php, and the post is sanitized twice per request**
+`helpers.php:260-283`. `render_post()` is a template stored among helper functions. `post.php:16` and `helpers.php:266` both run `Sanitizer::clean()` on the same body.
+**Fix:** move the template to `inc/post-card.php`, and sanitize once in `post.php` and pass the result in.
+
+**19. Low: references to a `context/` folder that does not exist here**
+`AGENTS.md:3`, `README.md:15` and `admin/edit.php:3` point to `../context/requirements.md`, `design.md` and `sequence-publish.puml`. In this repository, `requirements.md` is in the root and there is no `context/` folder.
+**Fix:** correct the paths, or add the folder.
+
+**20. Low: post images have no size, lazy loading or async decoding (NFR-06)**
+`Sanitizer.php:145-146`. Images without a size make the page jump while loading, and images further down the feed load right away.
+**Fix:** have the sanitizer add `loading="lazy" decoding="async"` as fixed attributes made by the server.
+
+**21. Low: the owner e-mail is a constant in code**
+`bootstrap.php:17`. It is not a secret, but it is content mixed with code.
+**Fix:** move it to the config file or to one language key.
+
+**22. Low: editor backup files are not blocked**
+`.htaccess:22` blocks `.bak` and `.swp`, but not `config.php~`, `config.php.save` or `config.php.orig`. An editor could leave one of these on the host, and the database password would be readable.
+**Fix:** extend the pattern with `|~$|\.(orig|save|old|tmp)$`.
+
+**23. Low: the per-IP limit needs a check on the real host**
+`helpers.php:111-116`.
+- If InfinityFree's front proxy appears as `REMOTE_ADDR`, all visitors share one counter. Five wrong tries by anyone would then lock you out.
+- With IPv6, an attacker can change address easily, so the limit per IP is weak.
+
+**Fix:** log `REMOTE_ADDR` once on the host to confirm it is the visitor's IP. Also add a global cap, for example 50 failures per hour across all IPs.
+
+## Checked and OK
+- **Output escaping:** the code consistently uses `e()`, and `json_for_html` is safe.
+- **Sanitizer:** it rebuilds the HTML from scratch, so it covers AC-05. The `javascript:` and control-character tricks are handled in both PHP and JS.
+- **SQL:** every query is a prepared statement.
+- **CSRF:** every form that changes data has a token.
+- **Session:** the session id changes at login, there is strict mode and a 30-minute idle timeout, and `requireLogin` runs before any POST handling (AC-06, AC-12).
+- **Messages:** they are shown as plain text (AC-11).
+- **Drafts:** they give a 404 (AC-10).
+- **Character set:** utf8mb4 is set (NFR-08).
+- **AGENTS.md:** it has all four sections required by NFR-07.
+- **Colour contrast:** it looks fine in both light and dark mode.
+- **Labels and keyboard:** form labels, the skip link and the keyboard handling of the menu and the editor tabs are correct.
 ```
 
 ### My evaluation
 
 <!-- Write below this line -->
+
+I removed only the lines with three backticks around the code examples, the text is the same. The review was useful and did not invent problems: I checked each important finding in the code before I acted. Finding 1 (parallel requests pass the login limit) is real: the failure was saved only after password_verify. Finding 2 is real: end() on a list sorted newest first gives the oldest try. I accepted 1, 2, 4, 10, 16, 19 and 22, accepted 5 with my own message text, and took only a part of 6 (no-referrer and lazy loading, not only my own images, because I cannot upload images from the admin area). I rejected 11 and 13. I checked 1 and 2 with curl: 5 wrong passwords block the login, and the right password on the 6th try is blocked too. Finding 3 (HTTPS redirect in .htaccess) I tested on the real host first. The details are in report section 8.3.
 
 ---
 

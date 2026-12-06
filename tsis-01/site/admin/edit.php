@@ -1,6 +1,6 @@
 <?php
 /**
- * Post editor (FR-07, FR-08, FR-09, AC-04, AC-05, AC-10) — see context/sequence-publish.puml.
+ * Post editor (FR-07, FR-08, FR-09, AC-04, AC-05, AC-10) — see design/sequence-publish.puml.
  *   GET  edit.php              new post
  *   GET  edit.php?id=N         edit post N
  *   GET  edit.php?id=N&delete=1  confirmation page before deleting
@@ -92,6 +92,10 @@ if ($isPost && $action === 'save') {
             if ($hasTitle && str_length($title) > TITLE_MAX) {
                 $errors['title_' . $code] = t('validation.title_too_long', ['lang' => $name]);
             }
+            if (str_contains($cleanBody, ' alt=""')) {
+                // Review finding 5: every image needs a real alt text (NFR-03).
+                $errors['body_' . $code] = t('validation.img_alt_missing', ['lang' => $name]);
+            }
             if (!$hasBody) {
                 $errors['body_' . $code] = t('validation.body_missing', ['lang' => $name]);
             }
@@ -137,7 +141,6 @@ page_header([
     'admin' => true,
     'logged_in' => true,
     'active' => $existing === null ? 'new' : '',
-    'scripts' => $confirmDelete ? [] : ['editor.js'],
 ]);
 
 if ($confirmDelete):

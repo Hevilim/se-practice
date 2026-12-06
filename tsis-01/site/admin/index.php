@@ -22,7 +22,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 $auth->purgeOld();
-$flashes = ['saved' => 'dash.saved', 'deleted' => 'dash.deleted', 'msg_deleted' => 'dash.msg_deleted'];
+$flashes = ['deleted' => 'dash.deleted', 'msg_deleted' => 'dash.msg_deleted'];
 $done = is_string($_GET['done'] ?? null) ? $_GET['done'] : '';
 $flash = isset($flashes[$done]) ? t($flashes[$done]) : null;
 $allPosts = $posts->listAll();

@@ -107,6 +107,7 @@ return [
     'validation.body_missing' => 'Мына нұсқаның мәтіні жоқ: {lang}.',
     'validation.title_too_long' => 'Тақырып ({lang}) 200 таңбадан аспауы керек.',
     'validation.body_too_long' => 'Мәтін ({lang}) тым ұзын.',
+    'validation.img_alt_missing' => 'Әр суреттің ({lang}) қысқа alt мәтіні болуы керек, мысалы <img src="..." alt="Менің шахмат тақтам">.',
 
     // ---- Құпиялылық (FR-11) ----------------------------------------------------
     'privacy.title' => 'Құпиялылық',
@@ -183,7 +184,6 @@ return [
     'dash.untitled' => '(тақырыпсыз)',
     'dash.msg_from' => 'Кімнен',
     'dash.msg_delete_confirm' => 'Бұл хабарламаны жоясыз ба?',
-    'dash.saved' => 'Жазба сақталды.',
     'dash.deleted' => 'Жазба жойылды.',
     'dash.msg_deleted' => 'Хабарлама жойылды.',
     'status.draft' => 'Жоба',

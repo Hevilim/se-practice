@@ -36,6 +36,8 @@ final class Sanitizer
     public const REQUIRED = ['img' => 'src'];
     /** Added when missing (accessibility: every image has an alt attribute). */
     public const DEFAULTS = ['img' => ['alt' => '']];
+    /** Always set by the server (review findings 6 and 20): no referrer to other sites, lazy loading. */
+    public const FIXED = ['img' => ['referrerpolicy' => 'no-referrer', 'loading' => 'lazy', 'decoding' => 'async']];
     public const MAX_DEPTH = 100;
 
     public static function rules(): array
@@ -136,6 +138,9 @@ final class Sanitizer
                 if (!isset($attributes[$name])) {
                     $attributes[$name] = $value;
                 }
+            }
+            foreach (self::FIXED[$tag] ?? [] as $name => $value) {
+                $attributes[$name] = $value;
             }
 
             $attrHtml = '';

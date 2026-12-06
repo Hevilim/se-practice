@@ -10,7 +10,8 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath((string) $_SERVER['SCRIPT_FIL
 }
 
 define('BLOG_ROOT', dirname(__DIR__));
-const APP_TIMEZONE = 'Asia/Almaty';
+// Fixed UTC+5 (Almaty since March 2024). Etc/GMT-5 does not depend on the host's tz data (review finding 4).
+const APP_TIMEZONE = 'Etc/GMT-5';
 const SESSION_IDLE_SECONDS = 1800;      // NFR-05: session ends after 30 minutes without activity
 const LOGIN_MAX_FAILURES = 5;           // NFR-05: 5 wrong passwords ...
 const LOGIN_BLOCK_SECONDS = 900;        // ... block that IP for 15 minutes

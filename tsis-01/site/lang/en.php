@@ -108,6 +108,7 @@ return [
     'validation.body_missing' => 'The text is missing for: {lang}.',
     'validation.title_too_long' => 'The title ({lang}) must be at most 200 characters.',
     'validation.body_too_long' => 'The text ({lang}) is too long.',
+    'validation.img_alt_missing' => 'Every image ({lang}) needs a short alt text, for example <img src="..." alt="My chess board">.',
 
     // ---- Privacy (FR-11) -------------------------------------------------
     'privacy.title' => 'Privacy',
@@ -184,7 +185,6 @@ return [
     'dash.untitled' => '(no title)',
     'dash.msg_from' => 'From',
     'dash.msg_delete_confirm' => 'Delete this message?',
-    'dash.saved' => 'The post has been saved.',
     'dash.deleted' => 'The post has been deleted.',
     'dash.msg_deleted' => 'The message has been deleted.',
     'status.draft' => 'Draft',

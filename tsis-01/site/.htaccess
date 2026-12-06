@@ -19,7 +19,7 @@ ErrorDocument 403 /404.php
   </IfModule>
 </FilesMatch>
 
-<FilesMatch "(^\.|\.(sql|sqlite|sqlite3|db|md|puml|log|bak|swp)$)">
+<FilesMatch "(^\.|~$|\.(sql|sqlite|sqlite3|db|md|puml|log|bak|swp|orig|save|old|tmp)$)">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
