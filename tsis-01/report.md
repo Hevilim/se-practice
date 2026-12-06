@@ -129,8 +129,8 @@ is optional: a question you asked me, and the answer, if any.
 | CP1 Requirements | 2026-12-06 | 6879d56 | none | The first baseline: 12 FR, 7 NFR, 7 user stories, 9 acceptance criteria, the backlog in 3 iterations, the content inventory, the privacy decisions, the risks and the contact method. |
 | CP2 Design | 2026-12-06 | 7be26ec | none | Added the sitemap, desktop and mobile wireframes, a use-case, a sequence and a component diagram, the architecture and 4 design decisions. After the AI review of the requirements (Exchange 1) I made FR-02, FR-05, FR-07 to FR-10 and NFR-05 clearer, added NFR-08 and AC-10 to AC-12. No ID was renumbered. |
 | CP3 Prototype | 2026-12-07 | 5da95f0 | none | The first AI output (d7f2d7f) ran locally with php -S. I cleaned it up, made the post title optional, fixed 19 translations after a second AI check, added the year 2024 to my study text, and changed the Kazakh date order in FR-02. The site was uploaded to InfinityFree and the MySQL tables were created. Risks I saw: the login limit, the host time zone and the InfinityFree bot check. |
-| CP4 Quality | 2026-12-07 | e59dadf | none | Agentic review with 23 findings and my decisions, fixes for the login limit and the time zone, a refactoring of the form errors, posts changed to one text with no title and automatic time (my decision), About me above the posts on phones, 13 tests on the local and the live site, automated checks, six AI exchanges, screenshots. |
-| CP5 Launch | | | | |
+| CP4 Quality | 2026-12-07 | 7df9312 | none | Agentic review with 23 findings and my decisions, fixes for the login limit and the time zone, a refactoring of the form errors, posts changed to one text with no title and an editable date and time (the time field was removed and brought back), About me above the posts on phones, visual fixes after 40 screenshots, Lighthouse and W3C checks, 14 tests on the local and the live site, six AI exchanges. |
+| CP5 Launch | 2026-12-07 | 5c1a81c | none | The date of a post is no longer a link. Five posts are on the live site (three about the launch night and two made-up stories, all drafted by Claude at my request and disclosed). New screenshots, the launch record, the reflection, the release tag tsis-01-release. The test with another person is still open (see 9.3). |
 
 ---
 
@@ -523,8 +523,8 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://karim.lovestoblog.com |
-| Final commit | |
-| Release tag | |
+| Final commit | 5c1a81c (the code on the host is site/ from this commit, without config.php, router.php and the .md files) |
+| Release tag | tsis-01-release |
 | Launch date | 2026-12-07 |
 | Hosting limitations | InfinityFree free plan: PHP mail() does not work (messages are only in the admin area), a JavaScript bot check blocks curl and online checkers, no PHP error log to read, a daily hits limit of 50000, deploy only by FTP or the online file manager. |
 | Known limitations | Posts are not translated: they are shown in the language I wrote them in (decision 5). No pictures can be uploaded from the admin area, only https links to images. The login limit counts by IP address. |
@@ -547,7 +547,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L11 | The test with another person (7.4) is not done yet: it was night at the launch. I will do it with a classmate before the defence, write the result in 7.4 and fix what they find. |
 
 ---
 
@@ -561,3 +561,12 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+
+My first prompt asked for a blog in three languages where every post had a title and a separate text for Kazakh, Russian and English. The first output from Claude Code had 40 files and it worked on the first run with php -S, but it was not the blog I had in my head. I wanted something like the blog in the film The Social Network: a date line on top and then the text, like a diary. So the site changed a lot between the first prompt and the launch. First I made the title optional, then I removed it, so now the date line is the heading of a post. I removed the three language versions of a post, because I write in English or Russian and I do not want unchecked machine text on my page. I thought about the Google Cloud Translation API, but it needs a bank card for billing, an API key on the server, and the course does not accept machine translation that nobody checked. I removed the date and time field, and later I brought it back, because I want to choose the time of a post myself. On phones I moved the About me block above the posts.
+
+I verified more than I expected. The agentic review found a real problem: the login limit counted wrong passwords only after the slow password check, so many requests at the same time could try more than five passwords. After the fix I tested it with curl, and the sixth try was blocked even with the right password. The review also found that the block could end too early and that the time zone depended on the server. The second AI agent checked the translations and found that the Kazakh word оқу means both reading and studying, so my interests list was confusing. On InfinityFree every page showed my error page, and a small diagnostic script showed that I had typed the wrong database password. Before the launch I took 40 screenshots of all pages on a phone and a desktop, in light and dark mode. They showed that the footer stood in the middle of short pages, that a long word pushed the page to the right, and that the admin list was cut on a phone. I fixed these, and then Lighthouse gave 100 in all four categories and the W3C checker found no errors after one fix of the heading levels.
+
+Some limitations remain. Posts are not translated, so a reader who knows only Kazakh may not understand a post in English. I cannot upload a picture from the admin area, only use an https link. InfinityFree blocks curl and online checkers with a JavaScript test, so I had to test many things in the browser. PHP mail does not work there, so I only see messages in the admin area. The test with another person is not finished yet.
+
+The next improvement I want is uploading pictures from the admin area, with the alt text required in the same form. After that I would add an archive page by month, so old posts are easy to find without pressing Older posts many times.
+
