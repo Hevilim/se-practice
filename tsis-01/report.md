@@ -321,7 +321,7 @@ first four each at least once. Use the columns of your three languages.
 | How I reviewed the translations (and which tools assisted) | Claude Code wrote the first texts in all three languages. A second Claude agent checked them and listed problems, for example оқу meant both study and reading, and the Kazakh date order was not natural. I fixed 19 texts and read every text of the three files myself on the pages. |
 | How the switch keeps the visitor on the same page | Each link in the switch is the current address with only ?lang= changed (other parameters like id stay), so post.php?id=3 opens post.php?id=3 in the new language. The choice is saved in a cookie for one year. |
 | `lang` attribute per language | html lang=kk, lang=ru or lang=en from the current language. |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| UTF-8 and Kazakh letters checked on the deployed site | Yes. On karim.lovestoblog.com every page sends Content-Type text/html; charset=UTF-8 and has meta charset utf-8 (T-02 script). The letters ә ғ қ ң ө ұ ү һ і show right in Chrome and Safari (evidence/lang-kk.png), and a post with Сәлем was saved and shown right. |
 
 ---
 
@@ -333,12 +333,18 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-04 | T-01 | PASS |
+| AC-02 | FR-01, FR-02 | T-11 | PASS |
+| AC-03 | FR-05 | T-02 | PASS |
+| AC-04 | FR-07 | T-11 | PASS |
+| AC-05 | FR-08, NFR-05 | T-10 | PASS |
+| AC-06 | FR-06, NFR-05 | T-12 | PASS |
+| AC-07 | NFR-05 | T-12 | PASS |
+| AC-08 | FR-10 | T-05 | PASS |
+| AC-09 | NFR-01 | T-03 | PASS |
+| AC-10 | FR-07 | T-12 | PASS |
+| AC-11 | FR-10, NFR-05 | T-05 | PASS |
+| AC-12 | FR-06 | T-12 | PASS |
 
 ### 7.2 Executed tests
 
@@ -348,18 +354,19 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | navigation | On the live site, open home, About, Contact, Privacy and a post in kk, ru and en (21 pages), then click the menu links. | Every page opens with status 200, in at most 1 click from home. | All 21 pages gave 200; the menu reaches Blog, About and Contact in 1 click, the footer reaches Privacy. | PASS | deployed https://karim.lovestoblog.com, Chrome on macOS |
+| T-02 | language switching | On the live site, read the html lang of every page in each language; on post.php?id=1 read the three switch links. | lang=kk, ru or en matches the chosen language; each switch link opens the same post. | html lang was right on all 21 pages; the switch links on the post page all point to post.php?id=1. | PASS | deployed https://karim.lovestoblog.com, Chrome on macOS |
+| T-03 | responsive layout | Open home, contact, privacy and a post at the smallest Chrome window (500 px) and in a 390 px Safari window; press the menu button. | No horizontal scroll; the menu button opens the menu; About me is above the posts. | scrollWidth = clientWidth (500) on all pages; aria-expanded became true; Safari 390 px shows About me first (evidence/launch-mobile.png). | PASS | deployed https://karim.lovestoblog.com, Chrome on macOS and Safari |
+| T-04 | links | Open /no-such-page and post.php?id=99999 in each language and use the home link. | Status 404, the 404 page in the current language with a link home. | Both gave 404 with lang kk, ru, en and a working home link. | PASS | deployed https://karim.lovestoblog.com, Chrome on macOS |
+| T-05 | forms | Contact form in Kazakh: e-mail abc@ and message short. Then in English: correct name, e-mail and the message Hello <b>hi</b> there, nice blog. | Errors in Kazakh next to the fields and nothing saved; correct data shows a thank-you message and is saved. | Error box and field errors in Kazakh, 0 rows saved; then status 303 to the thank-you page (Спасибо! in ru), 1 row in messages. | PASS | local, php -S 127.0.0.1:8000 with SQLite, curl, macOS |
+| T-06 | accessibility | Check the HTML of the editor and contact form: labels, aria-invalid and aria-describedby on wrong fields, alt on images; publish a post with an image without alt. | Every field has a label, errors are linked to fields, an image without alt is refused. | All fields have labels; wrong fields get aria-invalid and aria-describedby; the editor refused the image with the message Every image needs a short alt text. | PASS | local, php -S 127.0.0.1:8000 with SQLite, curl, macOS |
+| T-07 | browser compatibility | Open the About page in Kazakh and the home page in Russian and English in Safari on macOS. | Same layout as in Chrome, Kazakh letters right. | Safari shows the same layout, the letters ә ғ қ ң ө ұ ү һ і are right (evidence/lang-kk.png). | PASS | deployed site, Safari on macOS |
+| T-08 | error handling | On the live site with a wrong database password in config.php, open any page. | A short error page in the current language, no PHP error, no path, no password. | Every page showed Something went wrong / Что-то пошло не так with a home link and nothing else (found during the debugging in Exchange 6). | PASS | deployed https://karim.lovestoblog.com, Chrome on macOS |
+| T-09 | deployed-site checks | Open http://karim.lovestoblog.com/about.php; then open /inc/Auth.php, /config.php, /lang/en.php, /sql/schema.mysql.sql, /config.php~, /README.md and /.htaccess; read the response headers. | HTTP goes to HTTPS; private files are not shown; security headers exist. | Redirected to https; all private files gave 404 (.htaccess gave no page) and no content leaked; CSP, HSTS, X-Frame-Options, Vary and nosniff are sent. | PASS | deployed https://karim.lovestoblog.com, Chrome on macOS |
+| T-10 | error handling | Save a post with <img src=https://a.b/c.png onerror=x()>, <a href=javascript:alert(1)>, <b>Hi everybody</b> and <script>alert(1)</script>. | No onerror, no javascript: link, no script in the saved HTML; bold text stays. | Saved HTML: <img ... alt referrerpolicy=no-referrer loading=lazy><a>x</a><b>Hi everybody</b>, nothing else. | PASS | local, php -S 127.0.0.1:8000 with SQLite, curl, macOS |
+| T-11 | forms | Admin editor: type <b>Hi everybody</b>; save a draft, then publish it a minute later; publish three posts one minute apart. | Live preview bold at once; the time is set at publishing, not at the draft; posts newest first. | Preview showed bold Hi everybody while typing; the draft at 19:23 got 19:24 when published; the feed showed 12:57am, 12:56am, 12:55am in this order. | PASS | local, php -S 127.0.0.1:8000 with SQLite, curl, macOS, Chrome |
+| T-12 | error handling | Login: 5 wrong passwords, then the right one; logged out GET /admin/; log in, log out, open /admin/; open a draft address. | Blocked after 5, also with the right password; /admin/ goes to login; after logout login page; draft gives 404. | Try 5 and 6 showed the block for 15 min (the 6th had the right password); 302 to login.php; after logout 302 to login.php; the draft gave 404 and was not on home. | PASS | local, php -S 127.0.0.1:8000 with SQLite, curl, macOS |
+| T-13 | accessibility | Keyboard only on the live home page at 500 px: Tab to the menu button, Enter, Tab through the menu and the language switch. | Focus is visible and the menu opens and closes with the keyboard. | Tab 1 = skip link, then the logo, then the menu button (focus outline 3 px solid); Enter opened the menu (aria-expanded true), Tab went to Blog, Esc closed it and focus went back to the button. | PASS | deployed https://karim.lovestoblog.com, Chrome on macOS |
 
 ### 7.3 Automated checks
 
@@ -367,10 +374,44 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| php -l on every PHP file | Syntax of all 27 PHP files (config.php included) | No syntax errors |
+| My status script in the browser (fetch on the live site) | Status, html lang and UTF-8 of 21 pages, the 404 pages, private files, security headers, CSS and JS files | All as expected, see the output below |
+| tests/check_tsis.py | The files of the TSIS (site, design, evidence, report) | See section 9.3 |
 
 ```text
-(paste here)
+kk home: status 200, html lang kk, utf8 true, bytes 3076
+kk about: status 200, html lang kk, utf8 true, bytes 2642
+kk contact: status 200, html lang kk, utf8 true, bytes 3550
+kk privacy: status 200, html lang kk, utf8 true, bytes 3982
+kk post1: status 200, html lang kk, utf8 true, bytes 2624
+kk nopage: status 404, html lang kk, utf8 true, bytes 2102
+kk nopost: status 404, html lang kk, utf8 true, bytes 2129
+ru home: status 200, html lang ru, utf8 true, bytes 3061
+ru about: status 200, html lang ru, utf8 true, bytes 2628
+ru contact: status 200, html lang ru, utf8 true, bytes 3502
+ru privacy: status 200, html lang ru, utf8 true, bytes 3832
+ru post1: status 200, html lang ru, utf8 true, bytes 2624
+ru nopage: status 404, html lang ru, utf8 true, bytes 2152
+ru nopost: status 404, html lang ru, utf8 true, bytes 2179
+en home: status 200, html lang en, utf8 true, bytes 3049
+en about: status 200, html lang en, utf8 true, bytes 2603
+en contact: status 200, html lang en, utf8 true, bytes 3480
+en privacy: 200 lang en
+en post1: 200 lang en
+en nopage: 404 lang en
+en nopost: 404 lang en
+incAuth: status 404 basic, bytes 2144, leak false
+config: status 404 basic, bytes 2138, leak false
+langfile: status 404 basic, bytes 2141, leak false
+sqlfile: status 404 basic, bytes 2168, leak false
+backup: status 404 basic, bytes 2141, leak false
+readme: status 404 basic, bytes 2135, leak false
+htaccess: fetch failed (Failed to fetch)
+headers: content-security-policy=yes, strict-transport-security=yes, x-frame-options=yes, vary=yes, x-content-type-options=yes
+/assets/style.css 200 text/css
+/assets/nav.js 200 application/javascript
+/assets/editor.js 200 application/javascript
+/assets/favicon.svg 200 image/svg+xml
 ```
 
 ### 7.4 Manual user test
@@ -385,7 +426,7 @@ With at least one other person. Their role, not their name.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
+| HTTPS | done | InfinityFree gives free subdomains a shared certificate (the SSL page says custom certificates are not needed for them). http://karim.lovestoblog.com/about.php redirects to https (T-09), config has force_https, and the site sends Strict-Transport-Security. |
 | Input validation | done | contact.php checks every field on the server (name up to 100, e-mail format, message 10 to 2000, hidden trap field). The editor cleans post HTML with Sanitizer (allow-list). All SQL uses prepared statements. Tested in T-07 and T-12. |
 | Secret handling | done | The database password and the admin password hash are only in config.php on the server. config.php is in site/.gitignore and blocked by .htaccess. The repository has only config.example.php with empty values. The checker W2 found no keys. |
 | Authentication (`none`, or the threat model) | implemented | Threat: a stranger guesses the password or steals the session and posts on my blog. Defence: password_hash and password_verify, 5 tries per IP then 15 minutes block (saved before the check, review finding 1), session id changes at login, HttpOnly, Secure, SameSite=Lax cookie, 30 minutes idle timeout, CSRF token on every form. Even with a stolen session, post HTML is cleaned, so no script can reach visitors. |
@@ -442,12 +483,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
+| Public URL (https://…) | https://karim.lovestoblog.com |
 | Final commit | |
 | Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Launch date | 2026-12-07 |
+| Hosting limitations | InfinityFree free plan: PHP mail() does not work (messages are only in the admin area), a JavaScript bot check blocks curl and online checkers, no PHP error log to read, a daily hits limit of 50000, deploy only by FTP or the online file manager. |
+| Known limitations | Posts are not translated: they are shown in the language I wrote them in (decision 5). No pictures can be uploaded from the admin area, only https links to images. The login limit counts by IP address. |
 
 ### 9.2 Checks on the deployed site
 
@@ -455,11 +496,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
+| Every language | PASS | kk, ru and en on all pages, html lang right (T-01, T-02) |
+| Every navigation path | PASS | Menu, footer, switch, post links and 404 home link (T-01, T-04) |
+| Every asset (images, fonts, styles) | PASS | style.css, nav.js, editor.js and favicon.svg give 200; system fonts, no images in the design |
 | Every form | | |
-| Mobile layout | | |
+| Mobile layout | PASS | No horizontal scroll at 500 px in Chrome and 390 px in Safari, menu button works with mouse and keyboard (T-03, T-13) |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 

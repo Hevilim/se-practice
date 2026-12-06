@@ -528,23 +528,169 @@ The refactoring was right: three helpers (error_summary, field_error, field_aria
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | debugging |
+| Tool and model | Claude Code (claude -p, a new chat, read-only), Claude Opus 5.5 |
+| Date | 2026-12-07 |
+| Context given (files, requirements, constraints) | The symptom (every page on InfinityFree shows my error page, locally all works), db_and_errors.php (my db() and handle_exception() functions copied from inc/helpers.php), config.example.php, and the non-secret values of config.php written in the prompt. No password was given. |
 
 ### Prompt
 
 ```text
-(paste here)
+My PHP 8 blog works locally (php -S with SQLite) but on InfinityFree free hosting every page shows only my own error page "Something went wrong. Please try again later." The files in this folder are: db_and_errors.php (my db() function that opens PDO from config.php, and handle_exception() which shows that page) and config.example.php (the shape of my config). On the server, config.php has 'db_dsn' => 'mysql:host=sql111.infinityfree.com;dbname=if0_43629699_blog;charset=utf8mb4', 'db_user' => 'if0_43629699', the database password, the admin password hash, 'force_https' => true and 'debug' => false. The tables were created in phpMyAdmin without errors. I typed the password and the hash into config.php with the online file manager. I must not show the password to anyone. How do I find the real cause step by step without printing secrets and without turning on debug for visitors? Give the most likely causes first and a small safe diagnostic script I can upload for one minute and then delete.
 ```
 
 ### Response
 
 ```text
-(paste here)
+I read both files. **Why you can't see the error:** `handle_exception()` sends the real exception to `error_log()` (`db_and_errors.php:21`). Free InfinityFree accounts don't let you read the PHP error log, so the message is lost. The plan below gets that message to you without changing `debug`.
+
+## Most likely causes, in order
+
+1. **A problem in `config.php` from editing it by hand** (most likely, because it breaks every page):
+   - **Double quotes around the password or the hash.** In PHP, `"...$abc..."` is read as a variable. A bcrypt hash looks like `$2y$10$Abc…`, so in double quotes PHP tries to read `$Abc…` as a variable. That gives an "Undefined variable" warning and changes the string. If your bootstrap turns warnings into exceptions, every page fails. If the password contains `$`, the same thing changes the password. Both values must be in **single quotes**.
+   - **Curly quotes** (`‘ ’`), a missing comma, or a missing `]` after editing in the online file manager. That's a `ParseError`, and it would break every page.
+   - **Spaces or an invisible character** pasted before or after the password inside the quotes.
+2. **Wrong database login details.** On InfinityFree the MySQL password is the **hosting account password** (Control Panel → Account → "Show password"), not your client area login. Also check that the `sql111` host number and the full database name `if0_43629699_blog` match the "MySQL Databases" page exactly.
+3. **SQL that only works in SQLite.** If the connection works, the next most likely cause is a query that SQLite accepts and MySQL rejects. Examples: `INSERT OR IGNORE`, `datetime('now')`, `strftime`, `||` to join strings, `AUTOINCREMENT`. Table names are also case-sensitive on the Linux host.
+4. **Less likely:** a missing PHP extension, or the `force_https` setting. A bad HTTPS setup usually causes a redirect loop, not this page, but the script checks it anyway.
+
+## Step 1: Upload this diagnostic script for about a minute
+
+Save it as a file with a hard-to-guess name in the same folder as `config.php`, for example `diag-q7x2m9.php`. Change `DIAG_KEY` to a long random string first. Then open `https://yoursite/diag-q7x2m9.php?k=YOUR_KEY`.
+
+<?php
+declare(strict_types=1);
+// TEMPORARY. Delete right after use. Never prints the DB password or the admin hash.
+const DIAG_KEY = 'CHANGE-ME';                       // <- put a long random string here
+if (DIAG_KEY === 'CHANGE-ME' || !hash_equals(DIAG_KEY, (string)($_GET['k'] ?? ''))) {
+    http_response_code(404); exit;
+}
+ini_set('display_errors', '0');
+header('Content-Type: text/plain; charset=UTF-8');
+header('Cache-Control: no-store');
+header('X-Robots-Tag: noindex');
+
+$SECRETS = [];
+function out(string $label, string $value = ''): void {
+    global $SECRETS;
+    foreach ($SECRETS as $s) { if ($s !== '') { $value = str_replace($s, '[REDACTED]', $value); } }
+    echo str_pad($label, 36), $value, "\n";
+}
+$yn = fn(bool $b) => $b ? 'yes' : 'NO';
+
+// --- 1. PHP environment
+out('PHP version', PHP_VERSION);
+out('PDO drivers', implode(', ', class_exists('PDO') ? PDO::getAvailableDrivers() : []));
+foreach (['pdo_mysql', 'mbstring', 'intl', 'json'] as $ext) { out("ext $ext", $yn(extension_loaded($ext))); }
+out('HTTPS seen by PHP', var_export($_SERVER['HTTPS'] ?? null, true)
+    . ' port=' . ($_SERVER['SERVER_PORT'] ?? '?')
+    . ' x-fwd-proto=' . ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '-'));
+
+// --- 2. config.php file shape (no contents printed)
+$cfgFile = __DIR__ . '/config.php';            // adjust if config.php lives elsewhere
+out('config.php exists', $yn(is_file($cfgFile)));
+if (!is_file($cfgFile)) { exit; }
+$raw = (string) file_get_contents($cfgFile);
+out('starts with UTF-8 BOM', $yn(str_starts_with($raw, "\xEF\xBB\xBF")) . ' (should be NO)');
+out('starts with <?php', $yn(str_starts_with(ltrim($raw, "\xEF\xBB\xBF"), '<?php')));
+out('contains curly quotes', $yn((bool) preg_match('/[\x{2018}\x{2019}\x{201C}\x{201D}]/u', $raw)) . ' (should be NO)');
+out('any double-quoted "$..."', $yn((bool) preg_match('/"[^"\n]*\$[^"\n]*"/', $raw)) . ' (should be NO)');
+
+// --- 3. Load config; report warnings by type and line only (messages could leak parts of secrets)
+$warnings = [];
+set_error_handler(function (int $no, string $msg, string $file, int $line) use (&$warnings) {
+    $warnings[] = "errno $no at line $line"; return true;
+});
+try {
+    $cfg = include $cfgFile;
+} catch (Throwable $e) {
+    out('config.php FAILED to load', get_class($e) . ' at line ' . $e->getLine()); exit;
+} finally {
+    restore_error_handler();
+}
+out('warnings while loading', $warnings ? implode('; ', $warnings) . '  <- likely "$" in double quotes' : 'none');
+if (!is_array($cfg)) { out('config.php returns array', 'NO'); exit; }
+
+$pass = $cfg['db_pass'] ?? null;
+$hash = $cfg['admin_password_hash'] ?? null;
+$SECRETS = array_filter([is_string($pass) ? $pass : '', is_string($hash) ? $hash : '']);
+
+foreach (['db_dsn', 'db_user', 'db_pass', 'admin_password_hash', 'force_https', 'debug', 'base_path'] as $k) {
+    out("key $k", array_key_exists($k, $cfg) ? gettype($cfg[$k]) : 'MISSING');
+}
+if (is_string($pass)) {
+    out('db_pass empty', $yn($pass === '') . ' (should be NO)');
+    out('db_pass spaces at ends', $yn($pass !== trim($pass)) . ' (should be NO)');
+    out('db_pass non-ASCII chars', $yn((bool) preg_match('/[^\x20-\x7E]/', $pass)) . ' (should be NO)');
+}
+if (is_string($hash)) {
+    $info = password_get_info($hash);
+    out('hash algorithm', (string) ($info['algoName'] ?? 'unknown') . ' (expect bcrypt or argon2*)');
+    out('hash length', (string) strlen($hash) . ' (bcrypt = 60)');
+}
+out('debug', var_export($cfg['debug'] ?? null, true));
+
+// --- 4. DB connection with the same options as db()
+$dsn = (string) ($cfg['db_dsn'] ?? '');
+out('DSN (no secrets in it)', $dsn);
+try {
+    $pdo = new PDO($dsn, $cfg['db_user'] ?? null, $pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_TIMEOUT => 5,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]);
+    out('DB connect', 'OK');
+    out('server version', (string) $pdo->query('SELECT VERSION()')->fetchColumn());
+    out('current database', (string) $pdo->query('SELECT DATABASE()')->fetchColumn());
+    $tables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+    out('tables', $tables ? implode(', ', $tables) : '(none!)');
+    foreach ($tables as $t) {
+        $n = $pdo->query('SELECT COUNT(*) FROM `' . str_replace('`', '``', $t) . '`')->fetchColumn();
+        out("  rows in $t", (string) $n);
+    }
+} catch (PDOException $e) {
+    // Message only (e.g. "[1045] Access denied ... using password: YES"); never the trace.
+    out('DB connect FAILED', 'SQLSTATE ' . $e->getCode() . ' :: ' . $e->getMessage());
+}
+echo "\nDONE. Delete this file now.\n";
+
+Why it's safe:
+- **Access:** without the right key it returns a plain 404, and search engines are told not to index it.
+- **Secrets:** it never prints the password or the hash. Any text that happens to contain either one is replaced with `[REDACTED]`.
+- **Warnings:** warnings from loading `config.php` are reported only by type and line number, because an "Undefined variable $…" message would show part of your hash.
+- **Errors:** PDO errors show only the message, never the stack trace (traces can include the constructor arguments).
+
+**Delete the file right after you read the output.** It may also help to use a fresh key each time you upload it.
+
+## Step 2: Read the result
+
+| Output | Fix |
+|---|---|
+| `config.php FAILED to load … ParseError at line N` | Fix the syntax on that line (curly quotes, missing comma or bracket). |
+| `warnings while loading` is not `none`, or `double-quoted "$..."` = yes | Put the password and the hash in single quotes `'...'`. |
+| `[1045] Access denied … using password: YES` | Wrong password. Copy the hosting account password from the control panel again, or check for spaces at the ends. |
+| `[1044]` or `Unknown database` | Wrong `dbname`. Copy it exactly from "MySQL Databases". |
+| `[2002]`, a timeout, or `Unknown MySQL server host` | Wrong `sqlNNN` host. |
+| `tables` empty or missing some | The tables were created in a different database in phpMyAdmin. |
+| Everything OK | The cause is in your app's SQL (cause 3). Go to step 3. |
+
+## Step 3 (only if step 2 is all OK): see the real exception without turning on debug
+
+For a few minutes, change line 44 of `db_and_errors.php` so the details appear only for a request that carries your secret key:
+
+$diagKey = 'SAME-LONG-RANDOM-STRING';
+if (config('debug', false) || hash_equals($diagKey, (string)($_GET['diag'] ?? ''))) {
+    echo '<pre>' . e(get_class($ex) . ': ' . $ex->getMessage()
+        . ' @ ' . basename($ex->getFile()) . ':' . $ex->getLine()) . '</pre>';
+}
+
+Then open any page with `?diag=SAME-LONG-RANDOM-STRING` added to the address. This shows only the class, the message and the file:line, not the full trace, so the PDO arguments stay hidden. Visitors without the key see nothing new. A MySQL error such as `SQLSTATE[42000] … syntax error near 'OR IGNORE'` points straight to the SQLite-only query. **Put line 44 back as it was afterwards.**
+
+I haven't run this script on InfinityFree. If you send me the output (it contains no secrets), I can tell you the exact fix.
 ```
 
 ### My evaluation
 
 <!-- Write below this line -->
+
+I removed only the lines with three backticks around the PHP code. The answer was right and safe. I put a random key into the script, uploaded it for a few minutes and opened it. It showed: PHP 8.4.28, pdo_mysql yes, config.php loads with no warnings, the hash is bcrypt with 60 characters, but DB connect FAILED with [1045] Access denied (using password: YES). So cause 2 was right: the database password in config.php was wrong. I typed the MySQL password from the MySQL Databases page again and the site worked. The script never printed a secret. Deleting it in the file manager needed a confirm box that closed, so I replaced it with a 2-line file that only returns 404 (checked: status 404, empty body) and deleted it later. Step 3 was not needed.
