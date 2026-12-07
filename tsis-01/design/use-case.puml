@@ -1,0 +1,47 @@
+@startuml use-case
+title Karim's blog - use cases
+left to right direction
+
+actor Visitor
+actor Owner
+
+rectangle "Karim's blog" {
+  usecase "Read blog feed" as UC1
+  usecase "Read one post" as UC2
+  usecase "Read about me" as UC3
+  usecase "Switch language\n(kk / ru / en)" as UC4
+  usecase "Send contact message" as UC5
+  usecase "Read privacy statement" as UC6
+  usecase "Log in" as UC7
+  usecase "Write post with HTML\nand live preview" as UC8
+  usecase "Publish / edit / delete post" as UC9
+  usecase "Read contact messages" as UC10
+  usecase "Log out" as UC11
+}
+
+Visitor --> UC1
+Visitor --> UC2
+Visitor --> UC3
+Visitor --> UC4
+Visitor --> UC5
+Visitor --> UC6
+
+Owner --> UC8
+Owner --> UC9
+Owner --> UC10
+Owner --> UC7
+Owner --> UC11
+
+' The owner is also a visitor of the public pages
+Owner --|> Visitor
+
+UC8 ..> UC7 : <<include>>
+UC9 ..> UC7 : <<include>>
+UC10 ..> UC7 : <<include>>
+
+note right of UC7
+  Password checked with password_verify;
+  failed attempts are limited
+  (table login_attempts).
+end note
+@enduml

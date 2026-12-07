@@ -1,0 +1,45 @@
+@startuml sequence-publish
+title Publish a post (admin/edit.php)
+
+actor Owner
+participant "Browser\n(editor.js)" as Browser
+participant "admin/edit.php" as Edit
+participant "Auth" as Auth
+participant "Csrf" as Csrf
+participant "Sanitizer" as Sanitizer
+participant "PostRepository" as Repo
+database "MySQL\n(posts)" as DB
+participant "post.php" as Post
+
+== Writing (client side only) ==
+Owner -> Browser : type the post as HTML (one text, any language)
+loop on every input event
+  Browser -> Browser : render live preview\n(no server call)
+end
+
+== Publishing ==
+Owner -> Browser : click "Publish"
+Browser -> Edit : POST /admin/edit.php\n(published_at, body, status=published, csrf_token)\nno title
+Edit -> Auth : check session (is owner logged in?)
+Auth --> Edit : ok
+Edit -> Csrf : verify csrf_token
+Csrf --> Edit : ok
+Edit -> Sanitizer : clean(body)
+Sanitizer --> Edit : allow-listed HTML
+Edit -> Repo : save(status, body, published_at)
+Repo -> DB : INSERT / UPDATE posts\n(PDO prepared statement)
+DB --> Repo : id
+Repo --> Edit : id
+Edit --> Browser : 302 redirect to post.php?id=N
+
+== Showing the result ==
+Browser -> Post : GET /post.php?id=N
+Post -> Repo : findById(N)
+Repo -> DB : SELECT ... WHERE id = ?\n(PDO prepared statement)
+DB --> Repo : row
+Repo --> Post : post
+Post -> Sanitizer : clean(body)
+Sanitizer --> Post : safe HTML
+Post --> Browser : rendered page\n(date line as heading + body)
+Browser --> Owner : sees the published post
+@enduml

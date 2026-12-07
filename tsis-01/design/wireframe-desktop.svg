@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1840" viewBox="0 0 1280 1840" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>Karim's blog - desktop wireframes (1280 px)</title>
+  <desc>Low-fidelity wireframes: Home page (index.php) and admin editor (admin/edit.php).</desc>
+  <style>
+    .page  { fill: #ffffff; stroke: #555; stroke-width: 2; }
+    .box   { fill: #e6e6e6; stroke: #888; stroke-width: 1; }
+    .box2  { fill: #d0d0d0; stroke: #777; stroke-width: 1; }
+    .line  { fill: #bdbdbd; }
+    .btn   { fill: #9e9e9e; stroke: #666; stroke-width: 1; }
+    .field { fill: #ffffff; stroke: #888; stroke-width: 1; }
+    .lbl   { fill: #222; }
+    .small { fill: #444; font-size: 12px; }
+    .h     { fill: #111; font-size: 20px; font-weight: bold; }
+    .note  { fill: #b00020; font-size: 12px; font-style: italic; }
+  </style>
+
+  <!-- ===================== FRAME 1: HOME (index.php) ===================== -->
+  <text x="20" y="30" class="h">Frame 1 - Home (index.php), 1280 wide</text>
+  <rect x="0" y="45" width="1280" height="900" class="page"/>
+
+  <!-- Header -->
+  <rect x="0" y="45" width="1280" height="70" class="box2"/>
+  <text x="40" y="87" class="lbl" font-size="22" font-weight="bold">Karim's blog</text>
+  <text x="560" y="86" class="lbl">Blog</text>
+  <text x="630" y="86" class="lbl">About</text>
+  <text x="710" y="86" class="lbl">Contact</text>
+  <rect x="1040" y="64" width="200" height="32" class="field"/>
+  <text x="1058" y="86" class="lbl">ҚАЗ | РУС | ENG</text>
+  <text x="1040" y="110" class="small">lang switch: adds ?lang=xx, saved in cookie</text>
+
+  <!-- Feed column -->
+  <text x="40" y="160" class="small">MAIN COLUMN - blog feed, newest first (approx. 800 px)</text>
+
+  <!-- Post card 1 -->
+  <rect x="40" y="175" width="800" height="330" class="box"/>
+  <text x="60" y="205" class="small">Sunday, December 6th, 2026 · 8:13pm</text>
+  <text x="60" y="240" class="lbl" font-size="14">(the date line above is the heading, underlined, not a link)</text>
+  <rect x="60" y="260" width="760" height="12" class="line"/>
+  <rect x="60" y="282" width="740" height="12" class="line"/>
+  <rect x="60" y="304" width="700" height="12" class="line"/>
+  <rect x="60" y="330" width="360" height="140" class="box2"/>
+  <text x="170" y="405" class="small">[image from post HTML]</text>
+  <rect x="440" y="330" width="380" height="12" class="line"/>
+  <rect x="440" y="352" width="360" height="12" class="line"/>
+  <text x="60" y="492" class="small">Post body = sanitized HTML (allow-list)</text>
+
+  <!-- Post card 2 -->
+  <rect x="40" y="525" width="800" height="260" class="box"/>
+  <text x="60" y="555" class="small">Thursday, December 3rd, 2026 · 10:45am</text>
+  <text x="60" y="590" class="lbl" font-size="14">(no title, only the date line and the text)</text>
+  <rect x="60" y="610" width="760" height="12" class="line"/>
+  <rect x="60" y="632" width="760" height="12" class="line"/>
+  <rect x="60" y="654" width="720" height="12" class="line"/>
+  <rect x="60" y="676" width="600" height="12" class="line"/>
+  <rect x="60" y="698" width="740" height="12" class="line"/>
+  <rect x="60" y="720" width="420" height="12" class="line"/>
+  <text x="60" y="765" class="small">... more cards below (scroll)</text>
+
+  <!-- Side column: About me -->
+  <text x="880" y="160" class="small">SIDE COLUMN (approx. 360 px)</text>
+  <rect x="880" y="175" width="360" height="420" class="box"/>
+  <text x="900" y="207" class="lbl" font-size="18" font-weight="bold">About me</text>
+  <text x="900" y="275" class="small">no photo (my decision, report 3.2)</text>
+  <text x="900" y="355" class="lbl" font-weight="bold">Karim Aliyev</text>
+  <text x="900" y="380" class="lbl">KBTU, Information Systems, 3rd year</text>
+  <text x="900" y="405" class="lbl">Lyceum No. 71 (physics and maths)</text>
+  <text x="900" y="440" class="lbl" font-weight="bold">Interests:</text>
+  <rect x="900" y="455" width="70" height="26" rx="13" class="btn"/>
+  <text x="914" y="473" class="small">chess</text>
+  <rect x="980" y="455" width="70" height="26" rx="13" class="btn"/>
+  <text x="996" y="473" class="small">films</text>
+  <rect x="1060" y="455" width="70" height="26" rx="13" class="btn"/>
+  <text x="1074" y="473" class="small">music</text>
+  <rect x="900" y="490" width="80" height="26" rx="13" class="btn"/>
+  <text x="912" y="508" class="small">reading</text>
+  <text x="900" y="565" class="lbl" text-decoration="underline">More about me (about.php)</text>
+
+  <!-- Footer -->
+  <rect x="0" y="875" width="1280" height="70" class="box2"/>
+  <text x="40" y="915" class="lbl" text-decoration="underline">Privacy</text>
+  <text x="1050" y="915" class="lbl">© 2026 Karim Aliyev</text>
+
+  <!-- ===================== FRAME 2: EDITOR (admin/edit.php) ===================== -->
+  <text x="20" y="1000" class="h">Frame 2 - Admin editor (admin/edit.php), 1280 wide</text>
+  <rect x="0" y="1015" width="1280" height="800" class="page"/>
+
+  <!-- Admin bar -->
+  <rect x="0" y="1015" width="1280" height="60" class="box2"/>
+  <text x="40" y="1052" class="lbl" font-size="18" font-weight="bold">Karim's blog - Admin</text>
+  <text x="960" y="1052" class="lbl" text-decoration="underline">Dashboard</text>
+  <rect x="1100" y="1030" width="140" height="32" class="btn"/>
+  <text x="1140" y="1051" class="lbl">Log out</text>
+
+  <!-- Editor left -->
+  <text x="40" y="1110" class="small">EDITOR (left, approx. 590 px)</text>
+  <rect x="40" y="1120" width="590" height="600" class="box"/>
+  <text x="60" y="1150" class="small">No title, no language tabs (changed at CP4).</text>
+  <text x="60" y="1172" class="small">Date and time field first (now for a new post), then the text.</text>
+  <text x="60" y="1350" class="lbl">Text in HTML (any language, shown as written)</text>
+  <rect x="60" y="1360" width="550" height="290" class="field"/>
+  <text x="72" y="1385" class="small" font-family="Courier New, monospace">&lt;p&gt;Today I played &lt;b&gt;chess&lt;/b&gt;...&lt;/p&gt;</text>
+  <text x="72" y="1405" class="small" font-family="Courier New, monospace">&lt;img src="..." alt="..."&gt;</text>
+  <text x="72" y="1425" class="small" font-family="Courier New, monospace">|</text>
+  <text x="60" y="1675" class="small">CSRF token (hidden field) + status sent with the form</text>
+
+  <!-- Buttons -->
+  <rect x="60" y="1740" width="150" height="40" class="field"/>
+  <text x="92" y="1765" class="lbl">Save draft</text>
+  <rect x="230" y="1740" width="150" height="40" class="btn"/>
+  <text x="275" y="1765" class="lbl" font-weight="bold">Publish</text>
+
+  <!-- Live preview right -->
+  <text x="650" y="1110" class="small">LIVE PREVIEW (right, approx. 590 px) - updates while typing (editor.js, no server call)</text>
+  <rect x="650" y="1120" width="590" height="600" class="box"/>
+  <rect x="650" y="1120" width="590" height="30" class="box2"/>
+  <text x="665" y="1140" class="small">Preview - looks like a post card on the Home page</text>
+  <text x="670" y="1180" class="lbl" font-weight="bold">Sunday, December 6th, 2026 · 8:13pm</text>
+  <text x="670" y="1215" class="small">(date line = heading, then the text)</text>
+  <rect x="670" y="1235" width="550" height="12" class="line"/>
+  <rect x="670" y="1257" width="520" height="12" class="line"/>
+  <rect x="670" y="1279" width="480" height="12" class="line"/>
+  <rect x="670" y="1305" width="300" height="150" class="box2"/>
+  <text x="760" y="1385" class="small">[image preview]</text>
+  <rect x="670" y="1470" width="540" height="12" class="line"/>
+  <rect x="670" y="1492" width="400" height="12" class="line"/>
+  <text x="670" y="1700" class="note">Server still runs Sanitizer on save and on display.</text>
+</svg>

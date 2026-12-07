@@ -1,0 +1,94 @@
+@startuml component
+title Karim's blog - components (PHP 8 + MySQL)
+
+package "Public pages" {
+  [index.php] as PIndex
+  [post.php] as PPost
+  [about.php] as PAbout
+  [contact.php] as PContact
+  [privacy.php] as PPrivacy
+  [404.php] as P404
+}
+
+package "Admin" {
+  [login.php] as ALogin
+  [index.php] as AIndex
+  [edit.php] as AEdit
+  [logout.php] as ALogout
+}
+
+package "Core (inc/)" {
+  [bootstrap.php] as Boot
+  component "i18n\nt() + lang/kk.php, ru.php, en.php" as I18n
+  component "Auth\nsession, password_verify,\nlogin attempt limit" as Auth
+  [Csrf] as Csrf
+  [Sanitizer] as San
+  [PostRepository] as PRepo
+  [MessageRepository] as MRepo
+  component "DateFormatter\nsocial-network style date line" as Date
+  component "layout\nheader / footer templates" as Layout
+  component "config.php\n(not in git)" as Config
+}
+
+package "Assets" {
+  [style.css] as Css
+  [editor.js] as EditorJs
+  [nav.js] as NavJs
+}
+
+database "MySQL" {
+  [posts] as TPosts
+  [messages] as TMessages
+  [login_attempts] as TAttempts
+}
+
+' every page starts with bootstrap
+PIndex --> Boot
+PPost --> Boot
+PAbout --> Boot
+PContact --> Boot
+PPrivacy --> Boot
+P404 --> Boot
+ALogin --> Boot
+AIndex --> Boot
+AEdit --> Boot
+ALogout --> Boot
+
+Boot --> Config
+Boot --> I18n
+Boot --> Layout
+
+' public pages
+PIndex --> PRepo
+PIndex --> Date
+PIndex --> San
+PPost --> PRepo
+PPost --> Date
+PPost --> San
+PContact --> Csrf
+PContact --> MRepo
+
+' admin pages
+ALogin --> Auth
+ALogin --> Csrf
+AIndex --> Auth
+AIndex --> PRepo
+AIndex --> MRepo
+AEdit --> Auth
+AEdit --> Csrf
+AEdit --> San
+AEdit --> PRepo
+ALogout --> Auth
+
+' core -> database
+PRepo --> TPosts
+MRepo --> TMessages
+Auth --> TAttempts
+Auth --> Config : password hash
+
+' layout and assets
+Layout --> I18n : t('key')
+Layout ..> Css
+Layout ..> NavJs
+AEdit ..> EditorJs : live preview
+@enduml

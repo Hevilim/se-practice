@@ -1,0 +1,52 @@
+# Karim's blog - Apache settings for InfinityFree.
+# If the site lives in a sub-folder, change /404.php to /sub-folder/404.php.
+
+Options -Indexes
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+
+ErrorDocument 404 /404.php
+ErrorDocument 403 /404.php
+
+# Secrets, tooling and documentation are never served.
+<FilesMatch "^(config\.php|config\.example\.php|router\.php)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<FilesMatch "(^\.|~$|\.(sql|sqlite|sqlite3|db|md|puml|log|bak|swp|orig|save|old|tmp)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Second line of defence for the private folders (each also has its own .htaccess).
+<IfModule mod_alias.c>
+  RedirectMatch 404 ^/(inc|lang|sql|data)(/.*)?$
+</IfModule>
+
+# Static assets: cache for a year (file names get ?v=<mtime> when they change).
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  # Gallery photos never change (a new upload gets a new random name).
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript image/svg+xml
+</IfModule>
