@@ -25,20 +25,20 @@ assistant:
 
 site:                           # exactly as in report.md section 9.1
   url: "https://karim.lovestoblog.com"   # https://your-name.infinityfreeapp.com  - HTTPS, no student ID
-  final_commit: "5c1a81c"       # the commit the release was built from
+  final_commit: "9489807"       # the commit the release was built from
   release_tag: tsis-01-release  # e.g. tsis-01-release
   launch_date: 2026-12-07       # YYYY-MM-DD
   languages: [kk, ru, en]       # the language codes of the site, e.g. [kk, ru, en]
   authentication: implemented   # none | implemented
 
 counts:                         # the checker prints these under --json "measured"
-  functional_requirements: 12   # FR rows in report.md 2.2
+  functional_requirements: 14   # FR rows in report.md 2.2
   nonfunctional_requirements: 8 # NFR rows in report.md 2.2
-  user_stories: 7               # US rows in report.md 2.3
-  acceptance_criteria: 12       # AC rows in report.md 2.3
-  tests: 14                     # executed tests in report.md 7.2
-  tests_passed: 14              # of those, PASS
-  exchanges: 6                  # complete exchanges in ai-evidence.md
+  user_stories: 8               # US rows in report.md 2.3
+  acceptance_criteria: 14       # AC rows in report.md 2.3
+  tests: 20                     # executed tests in report.md 7.2
+  tests_passed: 20              # of those, PASS
+  exchanges: 8                  # complete exchanges in ai-evidence.md
 
 checker:                        # from your LAST run of python tests/check_tsis.py
   pass: 26

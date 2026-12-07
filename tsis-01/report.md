@@ -2,7 +2,7 @@
 
 **Name:** Karim Aliyev
 **Group:** Mon 16:00 - 18:00
-**Date:** 2026-12-06
+**Date:** 2026-12-07
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -30,7 +30,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | --- | --- |
 | Target audience | Classmates, teachers at KBTU, and people who want to know me and read my posts. They read Kazakh, Russian or English. |
 | User goals | Visitors want to know who I am and read my blog posts. I want to write new posts on the site with simple HTML and not change the code each time. |
-| Scope | A personal blog: a feed of posts with the date and time on top of each post, a post page, an about me page, a contact form, a privacy page, and a small admin area where only I can log in, write posts with HTML and see a live preview. Three languages. |
+| Scope | A personal blog: a feed of posts with the date and time on top of each post, a post page, an about me page, a photo gallery, a contact form, a privacy page, and a small admin area where only I can log in, write posts with HTML and see a live preview, upload photos and read messages. Three languages. |
 | Constraints | Free InfinityFree hosting with PHP and MySQL only. No paid host or domain. HTTPS. No frameworks that need a build step. Deadline 11 December 2026. |
 | Risks | Someone could break the admin login. Bad HTML in a post could run scripts. The free host can be slow or stop for a while. Translations can be wrong. I could publish too much about myself. |
 | Exclusions | No comments from visitors, no likes, no user accounts for visitors, no translation of posts, no photos of other people, no student ID, phone, address or grades. |
@@ -42,17 +42,19 @@ At least 8 functional requirements:
 | ID | Functional requirement |
 | --- | --- |
 | FR-01 | The home page shows the blog feed, newest post first, and a short about me block. |
-| FR-02 | Every post in the feed and on its own page starts with a date and time line, like Sunday, December 6th, 2026 · 8:13pm, written in the current language. In Kazakh and Russian the date uses their own form, for example 2026 жылғы 6 желтоқсан, жексенбі · 20:13 and воскресенье, 6 декабря 2026 · 20:13. The time is the publish time in Almaty time (UTC+5). |
+| FR-02 | Every post in the feed and on its own page starts with a date and time line, like Sunday, December 6th, 2026, 8:13pm, written in the current language. In Kazakh and Russian the date uses their own form, for example 2026 жылғы 6 желтоқсан, жексенбі, 20:13 and воскресенье, 6 декабря 2026, 20:13 (the dot before the time became a comma after the launch). The time is the publish time in Almaty time (UTC+5). |
 | FR-03 | Every post has its own page with a link back to the blog. The feed shows the whole post, so the date in the feed is not a link (my decision at CP4); I open a post page from the admin area. |
 | FR-04 | The about me page shows my name, my study (Information Systems, 3rd year, KBTU), my school (Lyceum No. 71, physics and maths) and my interests. |
-| FR-05 | Every page has a language switch for Kazakh, Russian and English. It opens the same page in the new language and remembers the choice in a cookie for one year. |
+| FR-05 | Every page has a language switch (a drop-down list) for Kazakh, Russian and English. It opens the same page in the new language and remembers the choice in a cookie for one year. |
 | FR-06 | The owner can log in to the admin area with a password and log out. |
-| FR-07 | The owner can create, edit, publish and delete posts. A post is only one text in basic HTML with no title, and a date and time field. For a new post the field is filled with the current time, and I can change it. A post can be a draft: a draft is not in the feed and its address gives 404. Delete asks for a confirmation. The post text is basic HTML, and a live preview shows the result while typing. |
+| FR-07 | The owner can create, edit, publish and delete posts. A post is only one text in basic HTML with no title, and a date and time field. For a new post the field is filled with the current time, and I can change it. A post can be a draft: a draft is not in the feed and its address gives 404. Delete asks for a confirmation; under the editor all posts are listed, a click opens one, and tick boxes delete several at once. The post text is basic HTML, and a live preview shows the result while typing. |
 | FR-08 | The server keeps only these HTML tags in a post: b, strong, i, em, u, s, p, br, h3, blockquote, code, pre, ul, ol, li, a and img. The only attributes kept are href on a (http, https or mailto only) and src and alt on img (https only). Everything else, for example script tags, onclick and javascript: links, is removed. |
 | FR-09 | A post is written once, in the language I choose (usually English or Russian), and is shown exactly as written in every interface language. Posts are not translated. Only the interface (menu, buttons, messages, page titles and the date line) changes with the language. |
-| FR-10 | The contact page has a form (name, e-mail, message). It checks the input: all fields are needed, the name is at most 100 characters, the e-mail must look like an e-mail, the message is 10 to 2000 characters. A hidden trap field stops simple spam bots. The message is saved, and the owner reads and deletes messages in the admin area. E-mail alerts are not possible because InfinityFree does not allow PHP mail. |
+| FR-10 | The contact page has a form (name, e-mail, message). It checks the input: all fields are needed, the name is at most 100 characters, the e-mail must look like an e-mail, the message is 10 to 2000 characters. A hidden trap field stops simple spam bots. The message is saved, and the owner reads and deletes messages (tick boxes) in the Messages tab of the admin area. E-mail alerts are not possible because InfinityFree does not allow PHP mail. |
 | FR-11 | The privacy page says what the site stores and what it does not. |
 | FR-12 | A missing page or post shows a 404 page in the current language with a link home. |
+| FR-13 | The gallery page shows all photos newest first, each whole in a square cell. A photo page shows the photo, its date line and its place (or Place unknown), with arrows, the ← → keys and a swipe on phones to the newer and older photo. |
+| FR-14 | The owner uploads a JPEG, PNG or WebP photo (up to 10 MB) in the admin area with a publication date and a place. The server saves a new copy without EXIF data. The place is filled from the photo's GPS through OpenStreetMap and can be changed. The owner chooses one photo as the avatar in the About card, copies an img tag to use a photo in a post, and deletes photos with tick boxes. |
 
 At least 6 non-functional requirements. **Quality:** responsiveness, usability, accessibility,
 privacy, security, performance, maintainability: all seven covered between them.
@@ -62,7 +64,7 @@ privacy, security, performance, maintainability: all seven covered between them.
 | NFR-01 | Responsiveness | Every page works from 360 px to 1920 px wide with no horizontal scroll. On a phone the menu is a button. |
 | NFR-02 | Usability | Every public page is at most 2 clicks from the home page. The live preview updates in less than 1 second after typing. |
 | NFR-03 | Accessibility | Lighthouse accessibility score is 90 or more on the home, post and contact pages. Every image has alt text, every form field has a label, and the site works with the keyboard. |
-| NFR-04 | Privacy | No student ID, phone, address, grades or documents on the site. The contact form stores only name, e-mail and message. No analytics and no third-party cookies. |
+| NFR-04 | Privacy | No student ID, phone, address, grades or documents on the site. The contact form stores only name, e-mail and message. No analytics and no third-party cookies. Uploaded photos lose their EXIF data (GPS, phone model, time). Only the admin photo upload talks to another site: it sends the GPS point of the chosen photo to OpenStreetMap Nominatim to get a place name; no public page sends anything to other sites. |
 | NFR-05 | Security | HTTPS only. The admin password is stored only as a hash. Every form that changes data has a CSRF token. All SQL uses prepared statements. After 5 wrong passwords from one IP address the login is blocked for 15 minutes for that address. The session cookie is HttpOnly, Secure and SameSite=Lax, the session id changes at login, and the session ends after 30 minutes without activity. No secrets in git. |
 | NFR-06 | Performance | Lighthouse performance score is 90 or more on desktop for the home page. A page without images is less than 200 KB. |
 | NFR-07 | Maintainability | All interface texts are in one file per language (lang/kk.php, lang/ru.php, lang/en.php). Header and footer are one shared template. site/AGENTS.md has the sections scope, commands, conventions and acceptance criteria. |
@@ -81,6 +83,7 @@ At least 6 stories:
 | US-05 | As the owner, I want only me to be able to log in and publish, so that nobody else can change my blog. |
 | US-06 | As a visitor, I want to send Karim a message through a form, so that I can contact him without his phone number. |
 | US-07 | As a visitor on a phone, I want the pages to fit my screen, so that I can read without zooming. |
+| US-08 | As the owner, I want to upload photos and show them in a gallery and in posts, so that I can share pictures without changing the code. |
 
 At least one criterion per story, in Given / When / Then:
 
@@ -98,6 +101,8 @@ At least one criterion per story, in Given / When / Then:
 | AC-11 | US-06 | a visitor sent a message with <b>hi</b> in it | the owner opens the messages in the admin area | the message is shown as plain text <b>hi</b>, not as bold text |
 | AC-12 | US-05 | the owner is logged in | they press Log out and then open /admin/ | they see the login page, not the admin area |
 | AC-09 | US-07 | a phone screen 375 px wide | the visitor opens any public page | there is no horizontal scroll and the menu button opens the menu |
+| AC-13 | US-08 | the owner is logged in on the Photos page | they upload a JPEG with a date and an empty place | the photo is in the gallery, its page shows the date line and Place unknown, the arrows and the ← → keys open the newer and older photo, and the saved file has no EXIF |
+| AC-14 | US-08 | the owner is logged in on the Photos page | they press Choose the avatar and click a photo, or delete that photo, or upload a file that is not an image | the photo is shown in the About card; after its deletion there is no avatar; the other file is refused with a message |
 
 ### 2.4 Backlog
 
@@ -118,6 +123,9 @@ At least one criterion per story, in Given / When / Then:
 | Deploy to InfinityFree with HTTPS, tests on the live site | NFR-05, NFR-06 | must | 2 | done |
 | Dark theme | NFR-02 | could | 3 | done (follows the system setting) |
 | Pages in the feed (10 posts per page) | US-02, FR-01 | could | 3 | done |
+| Photo upload without EXIF, gallery, photo pages, avatar | US-08, FR-13, FR-14 | should | 4 | done |
+| Admin tabs Post, Photos and Messages; delete with tick boxes; notices | US-04, US-06, FR-07, FR-10 | could | 4 | done |
+| Place from the photo's GPS, fonts Unbounded and Onest, language drop-down | US-08, FR-05, FR-14 | could | 4 | done |
 
 ### 2.5 Checkpoints
 
@@ -131,6 +139,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP3 Prototype | 2026-12-07 | 5da95f0 | none | The first AI output (d7f2d7f) ran locally with php -S. I cleaned it up, made the post title optional, fixed 19 translations after a second AI check, added the year 2024 to my study text, and changed the Kazakh date order in FR-02. The site was uploaded to InfinityFree and the MySQL tables were created. Risks I saw: the login limit, the host time zone and the InfinityFree bot check. |
 | CP4 Quality | 2026-12-07 | 7df9312 | none | Agentic review with 23 findings and my decisions, fixes for the login limit and the time zone, a refactoring of the form errors, posts changed to one text with no title and an editable date and time (the time field was removed and brought back), About me above the posts on phones, visual fixes after 40 screenshots, Lighthouse and W3C checks, 14 tests on the local and the live site, six AI exchanges. |
 | CP5 Launch | 2026-12-07 | 5c1a81c | none | The date of a post is no longer a link. Five posts are on the live site (three about the launch night and two made-up stories, all drafted by Claude at my request and disclosed). New screenshots, the launch record, the reflection, the release tag tsis-01-release. A friend tested the site on a phone (7.4). |
+| After the launch | 2026-12-07 | 9489807 | none | Iteration 4: the gallery and photo upload (FR-13, FR-14, US-08, AC-13, AC-14), the admin tabs Post, Photos and Messages, the fonts Unbounded and Onest, the language drop-down. A glass redesign was tried and taken back. The five posts disappeared from the live database (7.5); three new posts were written. The release tag moved to this commit. A second friend's feedback (7.4). |
 
 ---
 
@@ -144,13 +153,17 @@ language version exists (`n/a` for an image without text).
 | Item | kk | ru | en | Source and owner | Licence or permission |
 | --- | --- | --- | --- | --- | --- |
 | About me text | yes | yes | yes | Written by me (Karim Aliyev) | My own text |
-| Blog posts | no | yes | yes | Written by me (Karim Aliyev) in English or Russian, not translated (decision 5 in 4.4). The first three posts (6 to 7 December) were drafted by Claude Code at my request about true events of the launch night, and I published them | My own text and Claude drafts I accepted |
-| Two made-up funny stories (20 and 27 November: chess openings as breakfasts, a film rating algorithm) | no | no | yes | Written by Claude Code at my request, in the style of a night diary. Each ends with the line A made-up story, written for fun. | Claude drafts I accepted, marked as fiction on the page |
+| Blog posts | yes | yes | yes | Written in one language each, not translated (decision 5 in 4.4). The three posts on the site now (5 to 7 December: a joke about my Kazakh exam session in Kazakh, the release of Dune: Part Three in English, a New Year post in Russian) were drafted by Claude Code at my request and published through my admin page; I shortened the New Year post myself. The first five posts (three about the launch night) disappeared from the database on 7 December (see 7.5) | My own text and Claude drafts I accepted |
+| Two made-up funny stories (20 and 27 November: chess openings as breakfasts, a film rating algorithm) | no | no | yes | Written by Claude Code at my request, in the style of a night diary. Each ended with the line A made-up story, written for fun. They were among the five posts that disappeared on 7 December and are not on the site now | Claude drafts I accepted, marked as fiction on the page |
 | Interface texts (menu, buttons, messages) | yes | yes | yes | Drafted with Claude Code, checked and owned by me | My own text |
 | Contact e-mail karimaliyev@proton.me | yes | yes | yes | My own e-mail for contact | My decision to publish it |
 | Privacy statement | yes | yes | yes | Written by me | My own text |
 | Site icon (favicon, simple letter K in SVG) | n/a | n/a | n/a | Made in this project | My own |
-| Fonts | n/a | n/a | n/a | System fonts of the visitor's device, nothing downloaded | No licence needed |
+| Fonts Unbounded (logo, headings, menu, dates) and Onest (text) | n/a | n/a | n/a | Google Fonts repository on GitHub, cut to Latin and Cyrillic and served from my site (assets/fonts/) | SIL Open Font License 1.1, the licence files are next to the fonts |
+| Photo of me (avatar in the About card and in the gallery) | n/a | n/a | n/a | My own photo, uploaded by me | My own |
+| Picture of desert dunes at sunset in the Dune post | n/a | n/a | n/a | Drawn by Claude Code in PHP (GD) for this post, no film material | Made in this project |
+| Winter landscape photo in the gallery | n/a | n/a | n/a | My own photo, uploaded by me | My own |
+| Place names of photos | n/a | n/a | n/a | OpenStreetMap Nominatim, asked from the admin page | OpenStreetMap data, ODbL; one request per chosen photo, within the usage policy |
 
 ### 3.2 Personal details
 
@@ -168,15 +181,16 @@ language version exists (`n/a` for an image without text).
 | Home address and city | omitted | It is private and not needed. |
 | Grades and documents | omitted | The course forbids them and they are private. |
 | Date of birth | omitted | Not needed, it can help identity theft. |
-| Photo of me | omitted | I do not want to publish a photo now. |
+| Photo of me | public | I changed my mind after the launch: my photo is the avatar in the About card and in the gallery. Its EXIF data (GPS, phone, time) is removed on upload. |
+| Place of a photo | public | Only a city and a country, which I can change before upload; never a street or an address. |
 | Group code | omitted | Not needed for visitors. |
 
 ### 3.3 Privacy and ethical risks
 
 | Risk | What could go wrong on my site | What I did about it |
 | --- | --- | --- |
-| Oversharing | I write too much about my life in a post, for example where I am now or my daily plan. | I decided what is public in 3.2 before writing code. Before I publish a post I read it again and check it against 3.2. No photos of me. |
-| Copyright | A template, image or font that I do not have the right to use. | No template, no stock images, only system fonts and an icon made here. If I add an image in a post, it is mine or has a free licence and I write the source. |
+| Oversharing | I write too much about my life in a post, for example where I am now or my daily plan, or a photo shows where I live. | I decided what is public in 3.2 before writing code. Before I publish a post I read it again and check it against 3.2. Uploaded photos lose their EXIF data, and the place is only a city that I can change. |
+| Copyright | A template, image or font that I do not have the right to use. | No template and no stock images. The two fonts have the SIL Open Font License and their licence files are on the site. For the Dune post Claude drew a picture instead of using a film poster. |
 | False claims | The AI writes that I won a prize or did a project that I did not do. | I check every sentence about me. The site shows only the facts from 3.2. Fake facts from the AI are removed (see 5.2). Two funny stories in the blog are not true, so each one says on the page that it is a made-up story. |
 | Bias in generated text | AI text or translation sounds too boastful, or one language sounds worse or different than the others. | I read all three languages myself and keep the same meaning and the same simple style in each. |
 | Account security | Someone gets my InfinityFree, e-mail or admin password and changes the site. | Long unique passwords for InfinityFree and the admin area. The admin password is only a hash in config.php, and config.php is not in git. The login is blocked after 5 wrong tries. |
@@ -197,14 +211,18 @@ There is a contact form and my e-mail karimaliyev@proton.me. The form asks only 
 karim.lovestoblog.com
 ├── /                  Home: blog feed, newest first, and an about me block
 │   └── /post.php?id=N One post
+├── /gallery.php       Photo gallery
+│   └── /photo.php?id=N One photo (arrows, keys, swipe)
 ├── /about.php         About me
 ├── /contact.php       Contact form and e-mail
 ├── /privacy.php       Privacy statement
 ├── /404.php           Not found
 └── /admin/            Only for the owner (login needed)
     ├── login.php      Password login
-    ├── index.php      Dashboard: posts and messages
-    ├── edit.php       Post editor with live preview
+    ├── index.php      Opens edit.php
+    ├── edit.php       Post tab: editor with live preview, all posts under it
+    ├── photos.php     Photos tab: upload, place from GPS, avatar, delete
+    ├── messages.php   Messages tab: contact messages, delete
     └── logout.php     Log out
 Every public page: ?lang=kk | ru | en (the switch keeps the same page)
 ```
@@ -225,10 +243,10 @@ Every public page: ?lang=kk | ru | en (the switch keeps the same page)
 
 | | |
 | --- | --- |
-| Page or component structure | One PHP file per page. Every page loads inc/bootstrap.php, which loads config.php, the language file and the helpers. The shared parts are inc/header.php and inc/footer.php. The core parts are Auth, Csrf, Sanitizer, PostRepository, MessageRepository and DateFormatter. |
-| Navigation | A header on every public page with Blog, About and Contact, the language switch, and a menu button on phones. The footer has the privacy link. The admin area has its own small menu: Dashboard, New post, Log out. |
+| Page or component structure | One PHP file per page. Every page loads inc/bootstrap.php, which loads config.php, the language file and the helpers. The shared parts are inc/header.php and inc/footer.php. The core parts are Auth, Csrf, Sanitizer, PostRepository, MessageRepository, PhotoRepository, ImageStore (saves photos again with GD, without EXIF) and DateFormatter. |
+| Navigation | A header on every public page with Home, Gallery, About and Contact, the language drop-down, and a menu button on phones. The footer has the privacy link. The admin area has its own menu: Post, Photos, Messages, and a red Log out next to the language; the logo opens the public site. |
 | Language switching | The switch adds ?lang=kk, ru or en to the current address, so the same page opens in the new language. The choice is saved in a cookie for one year. Without a choice the site uses the browser language, else English. All interface texts are in lang/kk.php, lang/ru.php and lang/en.php, read by a t() function. |
-| Storage | MySQL on InfinityFree with three tables: posts (one HTML text, the publish time set by the server, draft or published), messages, and login_attempts. config.php keeps the database settings and the password hash, and it is not in git. |
+| Storage | MySQL on InfinityFree with five tables: posts (one HTML text, the publish time, draft or published), messages, login_attempts, photos (file names, size, date, place) and settings (the avatar). Photo files are in uploads/, which serves only the random file names. config.php keeps the database settings and the password hash, and it is not in git. |
 
 ### 4.4 Design decisions
 
@@ -239,9 +257,10 @@ At least two.
 | 1 | PHP and MySQL, with posts saved in a database and written in an admin editor | A static site where I add posts as HTML files and upload them | I can write a post from any browser without touching the code, but I need a login, a database and more security work |
 | 2 | Language by a ?lang= parameter and a cookie, all texts in one file per language | Three copies of every page in /kk/, /ru/ and /en/ folders | One page file for all languages is easier to change, but the address does not show the language unless the parameter is there |
 | 3 | Clean the post HTML on the server with my own allow-list | Let the owner write any HTML because only I can log in | It is safer if my session is stolen, but some HTML like tables or iframes will not work |
-| 4 | Plain CSS and system fonts, no framework | Bootstrap or Tailwind | The site is small and fast and needs no licence, but I write the mobile layout myself |
+| 4 | Plain CSS, no framework; after the launch two self-hosted fonts (Unbounded and Onest) instead of system fonts | Bootstrap or Tailwind; fonts from a CDN | The site is small and fast and needs no framework licence, but I write the mobile layout myself; the fonts add about 90 KB and their OFL licence files |
 | 5 | A post is one text in the language I write it in, shown as written, no translation (changed at CP4) | Text in three languages per post, or automatic translation with the Google Cloud Translation API | Simple to write, nothing machine-made and unchecked, no API key and no bank card for billing; but a reader who knows only Kazakh may not understand a post in English or Russian |
-| 6 | No title: the date line is the heading of a post; the date and time field stays, filled with now for a new post (changed at CP4: first I removed the time field, then I brought it back) | A title, or a time set only by the server | It looks like a diary and I can set the time of an old post; but a post has no short name in the dashboard, so I show the first words of the text there, and a wrong time is possible if I type it |
+| 6 | No title: the date line is the heading of a post; the date and time field stays, filled with now for a new post (changed at CP4: first I removed the time field, then I brought it back) | A title, or a time set only by the server | It looks like a diary and I can set the time of an old post; but a post has no short name in the admin post list, so I show the first words of the text there, and a wrong time is possible if I type it |
+| 7 | The place of a photo is found in the browser from its GPS (EXIF) and OpenStreetMap, before the server removes EXIF | No place at all, or reading GPS on the server | I do not type the city, and the server never keeps GPS; but the GPS point goes to OpenStreetMap, so the admin page needs one allowed outside address (CSP connect-src) |
 
 ### 4.5 Reused components
 
@@ -250,7 +269,9 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| none | No template, CSS framework, icon set, web font or library. Only PHP's own functions and system fonts. | |
+| Unbounded font | Logo, headings, menu, dates (assets/fonts/Unbounded.woff2) | SIL Open Font License 1.1 |
+| Onest font | All other text, and the Kazakh letters Unbounded does not have (assets/fonts/Onest.woff2) | SIL Open Font License 1.1 |
+| OpenStreetMap Nominatim (a web service, not code) | Admin Photos page: the place name for the GPS point of a photo | OpenStreetMap data under ODbL, Nominatim usage policy |
 
 ---
 
@@ -287,7 +308,7 @@ looked.
 | Placeholder text | I searched site/ with grep for lorem, John Doe, TODO, FIXME and example.com and read all pages in the browser. None found. |
 | Fabricated claims | I read the about, home and privacy texts in all three languages and compared them with section 3.2. Nothing was invented. I checked the privacy page against the code: the language cookie is kept one year (COOKIE_SECONDS), failed logins one day (Auth.php purge after 86400 seconds), the session 30 minutes. One true fact was missing (I started in 2024), I added it. |
 | Exposed secrets | config.php is in site/.gitignore and is not in git. config.example.php has an empty admin hash and no real database password. git grep for password hashes finds only the example in README.md. The checker W2 found no key-like strings. |
-| Unnecessary packages | None found: there is no Composer, no npm, no CDN and no web font. The site uses only PHP extensions that InfinityFree has (PDO, pdo_mysql, dom, mbstring). |
+| Unnecessary packages | None found: there is no Composer, no npm and no CDN. The two fonts are files on the site. The site uses only PHP extensions that InfinityFree has (PDO, pdo_mysql, dom, mbstring, gd). |
 
 ---
 
@@ -300,7 +321,7 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| Menu: blog | navigation | Блог | Блог | Blog |
+| Menu: home | navigation | Басты бет | Главная | Home |
 | Menu: about | navigation | Мен туралы | Обо мне | About |
 | Menu: contact | navigation | Байланыс | Контакты | Contact |
 | Language switch label | navigation | Тіл | Язык | Language |
@@ -311,7 +332,7 @@ first four each at least once. Use the columns of your three languages.
 | Message length message | validation | Хабарлама 10-нан 2000 таңбаға дейін болуы керек. | Сообщение должно содержать от 10 до 2000 символов. | The message must be 10 to 2000 characters long. |
 | Site name in the page title | metadata | Каримнің блогы | Блог Карима | Karim's blog |
 | Home page meta description | metadata | Карим Алиевтің жеке блогы: жазбалар, мен туралы қысқаша және байланыс формасы. | Личный блог Карима Алиева: записи, немного обо мне и форма для связи. | Karim Aliyev's personal blog: posts, a few facts about me and a contact form. |
-| Date line of a post | content | 2026 жылғы 6 желтоқсан, жексенбі · 20:13 | воскресенье, 6 декабря 2026 · 20:13 | Sunday, December 6th, 2026 · 8:13pm |
+| Date line of a post | content | 2026 жылғы 6 желтоқсан, жексенбі, 20:13 | воскресенье, 6 декабря 2026, 20:13 | Sunday, December 6th, 2026, 8:13pm |
 | About me heading | content | Мен туралы | Обо мне | About me |
 | 404 page title | content | Бет табылмады | Страница не найдена | Page not found |
 
@@ -346,6 +367,8 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 | AC-10 | FR-07 | T-12 | PASS |
 | AC-11 | FR-10, NFR-05 | T-05 | PASS |
 | AC-12 | FR-06 | T-12 | PASS |
+| AC-13 | FR-13, FR-14 | T-18 | PASS |
+| AC-14 | FR-14 | T-16 | PASS |
 
 ### 7.2 Executed tests
 
@@ -369,6 +392,12 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-12 | error handling | Login: 5 wrong passwords, then the right one; logged out GET /admin/; log in, log out, open /admin/; open a draft address. | Blocked after 5, also with the right password; /admin/ goes to login; after logout login page; draft gives 404. | Try 5 and 6 showed the block for 15 min (the 6th had the right password); 302 to login.php; after logout 302 to login.php; the draft gave 404 and was not on home. | PASS | local, php -S 127.0.0.1:8000 with SQLite, curl, macOS |
 | T-13 | accessibility | Keyboard only on the live home page at 500 px: Tab to the menu button, Enter, Tab through the menu and the language switch. | Focus is visible and the menu opens and closes with the keyboard. | Tab 1 = skip link, then the logo, then the menu button (focus outline 3 px solid); Enter opened the menu (aria-expanded true), Tab went to Blog, Esc closed it and focus went back to the button. | PASS | deployed https://karim.lovestoblog.com, Chrome on macOS |
 | T-14 | responsive layout | Headless Chrome screenshots of all 10 pages (6 public, 4 admin) at 375 and 1280 px, light and dark theme (40 pictures), plus 360 px in Kazakh with the menu open and the contact form with errors; I looked at every picture. | No horizontal scroll, footer at the bottom, header in one row, admin posts readable on a phone. | First run: home and editor were 1009 px wide on a phone (long code and words), the footer stood in the middle of short pages, the admin table was cut on phones, the excerpt joined words (postThis), the admin header and the Kazakh header took two rows. After the fixes in the CP4 commit all 40 pictures had no horizontal scroll and none of these problems. | PASS | local, php -S, headless Chrome 375/360/1280 px |
+| T-15 | forms | Admin Photos page: drop a test JPEG with the GPS point of Almaty (43.2389, 76.8897, built in the browser), then a JPEG without GPS. | The place field gets the city from OpenStreetMap with a note that it can be changed; without GPS a note and an empty field. | With GPS the field showed Алматы, Казахстан and the note Место определено по GPS из фото. Его можно изменить.; without GPS: В фото нет GPS. Впишите место сами или оставьте пустым. Nothing was uploaded. | PASS | local, php -S with SQLite, Chrome on macOS (OpenStreetMap on the internet) |
+| T-16 | forms | Photos page: upload a text file named fake.jpg; press Choose the avatar and click a photo; delete that photo with its tick box. | The text file is refused; the clicked photo becomes the avatar; after its deletion there is no avatar. | This is not a JPEG, PNG or WebP photo. next to the field; the Avatar badge moved to the clicked photo; after the delete the settings row was gone, both files of the photo were removed and the About card on the home page had no picture. | PASS | local, php -S with SQLite, Chrome and curl, macOS |
+| T-17 | forms | Add a temporary post, photo and message; on each list tick only that one, press Delete and confirm. | Only the ticked item is deleted; a short notice at the bottom right; the Delete button is off while nothing is ticked. | Delete was disabled before the tick; post 6, photo 3 with its two files and the message of Another reader were deleted, all other rows stayed; notices like Удалено записей: 1. appeared at the bottom right and went away after about 1 second. | PASS | local, php -S with SQLite, Chrome on macOS |
+| T-18 | deployed-site checks | AC-13 on the live site: upload a picture (the dunes, no GPS) on the Photos page with an empty place, use its img tag in a post, open the gallery and the photo page, and read the photo file. | The picture is in the post and the gallery; its page shows the date line and Place unknown with the arrows; the file has no EXIF. | The dunes picture (photo 2) is in the Dune post and in the gallery; its page shows Monday, December 7th, 2026, 5:42pm and Place unknown with two arrows; → opened photo 1 and ← photo 2 again; the file (47648 bytes) has no Exif block. | PASS | deployed https://karim.lovestoblog.com, Chrome on macOS |
+| T-19 | responsive layout | The live home page at 390 x 844 with phone emulation (Chrome DevTools Protocol), and all admin pages in 360 and 390 px frames in kk and ru on php -S. | No horizontal scroll; the admin header, the editor, the lists and the upload form fit. | Live home: scrollWidth 390 = innerWidth 390 (evidence/launch-mobile.png); every admin page 360/360 and 390/390; long Kazakh button rows wrap instead of overflowing. | PASS | deployed site (headless Chrome) and local php -S frames, macOS |
+| T-20 | deployed-site checks | After the upload of the new code: open /, /gallery.php, /photo.php?id=1, /about.php and /contact.php, and the four admin pages while logged out; read the date line and the avatar size. | Every page 200 without PHP errors; the admin pages send to login.php; date line with a comma; avatar 3:4. | All 200 and no PHP error text; /admin/, edit.php, photos.php and messages.php ended on login.php; понедельник, 7 декабря 2026, 01:35; avatar width/height 0.75. | PASS | deployed https://karim.lovestoblog.com, Chrome on macOS |
 
 ### 7.3 Automated checks
 
@@ -460,6 +489,7 @@ With at least one other person. Their role, not their name.
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
 | A friend | Opened https://karim.lovestoblog.com on their own phone on 2026-12-07 and used the site as a visitor. | They liked the idea of the blog and said it is intuitive to use; everything looked right on the phone. They found no problems. | Nothing to correct after this test. Before it, my own phone-width check (T-14) had found and fixed the footer, the sideways scroll and the admin list on phones. |
+| A second friend (classmate), after iteration 4 | I sent the link in Telegram on 2026-12-07 at 17:56; they looked at the site with the gallery and the new posts. | They wrote that it turned out cool and that I can write new posts and upload photos without rewriting the site, and later: very functional, I will follow it (evidence/user-test-friend-2.png). They found no problems. | Nothing to correct. Their point is the main goal of the project (decision 1 in 4.4). |
 
 ### 7.5 Security and dependability
 
@@ -470,7 +500,7 @@ With at least one other person. Their role, not their name.
 | Secret handling | done | The database password and the admin password hash are only in config.php on the server. config.php is in site/.gitignore and blocked by .htaccess. The repository has only config.example.php with empty values. The checker W2 found no keys. |
 | Authentication (`none`, or the threat model) | implemented | Threat: a stranger guesses the password or steals the session and posts on my blog. Defence: password_hash and password_verify, 5 tries per IP then 15 minutes block (saved before the check, review finding 1), session id changes at login, HttpOnly, Secure, SameSite=Lax cookie, 30 minutes idle timeout, CSRF token on every form. Even with a stolen session, post HTML is cleaned, so no script can reach visitors. |
 | Graceful failure | done | When the database did not work (config.php without a password on the host), every page showed a short Something went wrong page in the current language with a link home, and no PHP error or path. A missing post or page shows 404. A broken image in a post shows its alt text. |
-| Backup of source files | done | The source is in git on GitHub (branch tsis-01). The database can be exported in phpMyAdmin (Export tab); I export it after I write new posts. |
+| Backup of source files | done | The source is in git on GitHub (branch tsis-01). The database can be exported in phpMyAdmin (Export tab). On 2026-12-07 at about 17:35 all five posts disappeared from the live database while photos stayed; the next post got id 8, so the rows were deleted one by one, not the table. Neither I nor the assistant pressed Delete, and the free host has no request log, so the cause is unknown. Copies of three posts were in a work folder. Lesson: export the database after every new post, and I changed nothing in the code because the only delete path needs a login, a CSRF token and a confirmation. |
 
 ---
 
@@ -523,11 +553,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://karim.lovestoblog.com |
-| Final commit | 5c1a81c (the code on the host is site/ from this commit, without config.php, router.php and the .md files) |
+| Final commit | 9489807 (the code on the host is site/ from this commit, without config.php, router.php and the .md files; the first launch was 5c1a81c) |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-07 |
 | Hosting limitations | InfinityFree free plan: PHP mail() does not work (messages are only in the admin area), a JavaScript bot check blocks curl and online checkers, no PHP error log to read, a daily hits limit of 50000, deploy only by FTP or the online file manager. |
-| Known limitations | Posts are not translated: they are shown in the language I wrote them in (decision 5). No pictures can be uploaded from the admin area, only https links to images. The login limit counts by IP address. |
+| Known limitations | Posts are not translated: they are shown in the language I wrote them in (decision 5). The place of a photo needs OpenStreetMap on the internet, and only JPEG and WebP have GPS. The five first posts were lost from the database (7.5) and are not back yet. The login limit counts by IP address. |
 
 ### 9.2 Checks on the deployed site
 
@@ -537,8 +567,8 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | --- | --- | --- |
 | Every language | PASS | kk, ru and en on all pages, html lang right (T-01, T-02) |
 | Every navigation path | PASS | Menu, footer, switch, back link on the post page and 404 home link (T-01, T-04) |
-| Every asset (images, fonts, styles) | PASS | style.css, nav.js, editor.js and favicon.svg give 200; system fonts, no images in the design |
-| Every form | PASS | Contact form on the live site: empty form gave the three errors, a test message (name TSIS check, test@example.org) gave Thank you! and appeared in the admin area; the admin editor saved and published the first post on the live site |
+| Every asset (images, fonts, styles) | PASS | style.css, nav.js, editor.js, gallery.js and favicon.svg give 200; Unbounded.woff2 and Onest.woff2 load (document.fonts.check true for both); the photos in uploads/ load in the gallery and in posts |
+| Every form | PASS | Contact form on the live site: empty form gave the three errors, a test message (name TSIS check, test@example.org) gave Thank you! and appeared in the admin area; the admin editor saved and published the first post on the live site; after iteration 4 the Photos form uploaded a picture and the editor published three posts on the live site |
 | Mobile layout | PASS | No horizontal scroll at 500 px in Chrome and 390 px in Safari, menu button works with mouse and keyboard (T-03, T-13) |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
@@ -566,7 +596,7 @@ My first prompt asked for a blog in three languages where every post had a title
 
 I verified more than I expected. The agentic review found a real problem: the login limit counted wrong passwords only after the slow password check, so many requests at the same time could try more than five passwords. After the fix I tested it with curl, and the sixth try was blocked even with the right password. The review also found that the block could end too early and that the time zone depended on the server. The second AI agent checked the translations and found that the Kazakh word оқу means both reading and studying, so my interests list was confusing. On InfinityFree every page showed my error page, and a small diagnostic script showed that I had typed the wrong database password. Before the launch I took 40 screenshots of all pages on a phone and a desktop, in light and dark mode. They showed that the footer stood in the middle of short pages, that a long word pushed the page to the right, and that the admin list was cut on a phone. I fixed these, and then Lighthouse gave 100 in all four categories and the W3C checker found no errors after one fix of the heading levels.
 
-Some limitations remain. Posts are not translated, so a reader who knows only Kazakh may not understand a post in English. I cannot upload a picture from the admin area, only use an https link. InfinityFree blocks curl and online checkers with a JavaScript test, so I had to test many things in the browser. PHP mail does not work there, so I only see messages in the admin area. The test with another person is not finished yet.
+Some limitations remain. Posts are not translated, so a reader who knows only Kazakh may not understand a post in English. InfinityFree blocks curl and online checkers with a JavaScript test, so I had to test many things in the browser. PHP mail does not work there, so I only see messages in the admin area. After the launch I added photo upload and a gallery, and then my first five posts disappeared from the database without a known cause, so I learned that a backup of the database matters as much as git.
 
-The next improvement I want is uploading pictures from the admin area, with the alt text required in the same form. After that I would add an archive page by month, so old posts are easy to find without pressing Older posts many times.
+The next improvement I want is a regular export of the database, so a lost post can come back in a minute. After that I would add an archive page by month, so old posts are easy to find without pressing Older posts many times.
 
