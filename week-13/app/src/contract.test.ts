@@ -161,7 +161,9 @@ describe('Week 12 contract - messages the student sees (SC6)', () => {
     expect(messageFor(check('11:30', '60'), ROOM_NAME)).toBe('Room A-101 is available 11:30-12:30.');
     expect(messageFor(check('10:30', '60'), ROOM_NAME)).toBe('Overlaps the existing booking 10:00-11:00.');
     expect(messageFor(check('11:30', '60', 'yes'), ROOM_NAME)).toBe('Room A-101 is blocked and cannot be booked.');
-    expect(messageFor(check('11:30', '121'), ROOM_NAME)).toBe('A booking can last at most 120 minutes.');
+    expect(messageFor(check('11:30', '121'), ROOM_NAME)).toBe(
+      '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split the booking.',
+    );
     expect(messageFor(check('08:00', '30'), ROOM_NAME)).toBe('Choose a start time later than the current time.');
     expect(messageFor(check('11:30', '0'), ROOM_NAME)).toMatch(/from 1 to 120 minutes/);
   });

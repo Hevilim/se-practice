@@ -58,7 +58,7 @@ export function messageFor(decision: AvailabilityDecision, roomName: string): st
     case "past_time":
       return "Choose a start time later than the current time.";
     case "too_long":
-      return `A booking can last at most ${MAX_DURATION} minutes.`;
+      return `${decision.end - decision.start} minutes is too long: a booking can last at most ${MAX_DURATION} minutes. Choose ${MAX_DURATION} minutes or less, or split the booking.`;
     case "room_blocked":
       return `${roomName} is blocked and cannot be booked.`;
     case "overlap": {
