@@ -2,9 +2,9 @@
 /**
  * DateFormatter: the "social network" date line of FR-02, without the intl extension.
  * Month and weekday names and the pattern come from lang/*.php:
- *   en  Sunday, December 6th, 2026 · 8:13pm
- *   kk  6 желтоқсан 2026, жексенбі · 20:13
- *   ru  воскресенье, 6 декабря 2026 · 20:13
+ *   en  Sunday, December 6th, 2026, 8:13pm
+ *   kk  2026 жылғы 6 желтоқсан, жексенбі, 20:13
+ *   ru  воскресенье, 6 декабря 2026, 20:13
  * The database stores UTC; everything shown is Asia/Almaty time.
  * assets/editor.js implements the same tokens for the live preview.
  */
@@ -51,8 +51,9 @@ final class DateFormatter
             '{time24}' => $dt->format('H') . ':' . $minute,
             '{time12}' => $hour12 . ':' . $minute . ($hour < 12 ? $cfg['am'] : $cfg['pm']),
         ];
-        // No line break around the dot: the time never sits alone on a new line.
-        return str_replace(' · ', "\u{00A0}·\u{00A0}", strtr((string) $cfg['format'], $tokens));
+        // A no-break space before the time: the time never sits alone on a new line.
+        $format = preg_replace('/, (\{time(?:12|24)\})/', ",\u{00A0}$1", (string) $cfg['format']);
+        return strtr((string) $format, $tokens);
     }
 
     /** 1st, 2nd, 3rd, 4th ... 11th, 12th, 13th ... 21st. */

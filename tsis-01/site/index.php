@@ -32,7 +32,14 @@ page_header([
   <?php /* About first: on phones it is shown before the posts (owner's wish); on desktop CSS puts it on the right. */ ?>
   <aside class="about-card" aria-labelledby="about-heading">
     <h2 id="about-heading"><?= e(t('aside.heading')) ?></h2>
-    <p class="about-name"><?= e(t('person.name')) ?></p>
+    <?php /* The avatar: a 3:4 picture across almost the whole card, square corners, no frame; the name under it. */ ?>
+    <?php $avatar = avatar_img('avatar-photo'); ?>
+    <?php if ($avatar !== ''): ?>
+      <?= $avatar ?>
+      <p class="about-name"><?= e(t('person.name')) ?></p>
+    <?php else: ?>
+      <p class="about-name"><?= e(t('person.name')) ?></p>
+    <?php endif; ?>
     <p><?= e(t('person.study')) ?><br><?= e(t('person.school')) ?></p>
     <h3 class="about-sub"><?= e(t('aside.interests')) ?></h3>
     <ul class="chips">
@@ -44,7 +51,7 @@ page_header([
     <p><a href="<?= e(url('about.php')) ?>"><?= e(t('aside.more')) ?></a></p>
   </aside>
   <section class="feed" aria-labelledby="feed-heading">
-    <h2 id="feed-heading" class="feed-heading"><?= e(t('home.heading')) ?></h2>
+    <h2 id="feed-heading" class="visually-hidden"><?= e(t('home.heading')) ?></h2>
 
     <?php if ($posts === []): ?>
       <p class="empty"><?= e(t('home.empty')) ?></p>

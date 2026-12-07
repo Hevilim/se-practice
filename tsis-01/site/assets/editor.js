@@ -21,13 +21,14 @@
     return list.indexOf(value) !== -1;
   }
 
-  /* Same rules as Sanitizer::cleanUrl() in PHP. */
-  function cleanUrl(value, schemes) {
+  /* Same rules as Sanitizer::cleanUrl() in PHP. "local" = a photo from the gallery (/uploads/...). */
+  function cleanUrl(value, schemes, localImage) {
     var url = value.replace(/[\u0000-\u001F\u007F]+/g, '').replace(/^ +| +$/g, '');
+    if (has(schemes, 'local') && localImage && localImage.test(url)) { return url; }
     var match = /^([a-z][a-z0-9+.\-]*):/i.exec(url);
     if (!match) { return null; }
     var scheme = match[1].toLowerCase();
-    if (!has(schemes, scheme)) { return null; }
+    if (scheme === 'local' || !has(schemes, scheme)) { return null; } // "local" is not a real scheme
     if ((scheme === 'http' || scheme === 'https') && !/^https?:\/\/[^\/ ]/i.test(url)) { return null; }
     return url;
   }
@@ -55,7 +56,7 @@
         if (!Object.prototype.hasOwnProperty.call(allowed, name) || !node.hasAttribute(name)) { continue; }
         var value = node.getAttribute(name);
         if (allowed[name] !== null) {
-          value = cleanUrl(value, allowed[name]);
+          value = cleanUrl(value, allowed[name], rules.localImageRe);
           if (value === null) { continue; }
         }
         element.setAttribute(name, value);
@@ -110,9 +111,10 @@
       time24: pad(hour) + ':' + minute,
       time12: hour12 + ':' + minute + (hour < 12 ? cfg.am : cfg.pm)
     };
-    return cfg.format.replace(/\{(\w+)\}/g, function (all, key) {
+    // same no-break space before the time as PHP
+    return cfg.format.replace(/, (\{time(?:12|24)\})/, ',\u00A0$1').replace(/\{(\w+)\}/g, function (all, key) {
       return Object.prototype.hasOwnProperty.call(tokens, key) ? tokens[key] : all;
-    }).replace(' \u00B7 ', '\u00A0\u00B7\u00A0'); // same no-break dot as PHP
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -125,6 +127,7 @@
     var previewDate = document.getElementById('preview-date');
     var dateConfig = readJson('date-config');
     if (!form || !body || !rules || !previewBody) { return; }
+    try { rules.localImageRe = rules.localImage ? new RegExp(rules.localImage) : null; } catch (e) { rules.localImageRe = null; }
     var scheduled = false;
 
     function render() {
@@ -144,6 +147,15 @@
       scheduled = true;
       (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(render);
     }
+
+    /* The text field grows with the text (the box next to it, the preview, grows the same way). */
+    function fit() {
+      body.style.height = 'auto';
+      body.style.height = body.scrollHeight + 'px';
+    }
+    body.addEventListener('input', fit);
+    window.addEventListener('resize', fit);
+    fit();
 
     body.addEventListener('input', schedule);
     if (dateInput) { dateInput.addEventListener('input', schedule); dateInput.addEventListener('change', schedule); }

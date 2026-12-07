@@ -1,6 +1,7 @@
 <?php
 /**
- * About me (FR-04, AC-01). Only the facts given by the owner; no photo, phone, address, student ID or grades.
+ * About me (FR-04, AC-01). Only the facts given by the owner, and the avatar the owner chose in admin/photos.php;
+ * no phone, address, student ID or grades.
  */
 declare(strict_types=1);
 require_once __DIR__ . '/inc/bootstrap.php';
@@ -13,7 +14,7 @@ page_header([
 ?>
 <article class="page-text">
   <h1><?= e(t('about.heading')) ?></h1>
-  <p class="lead"><?= e(t('about.intro')) ?></p>
+  <div class="about-person"><?= avatar_img('avatar avatar-large') ?><p class="lead"><?= e(t('about.intro')) ?></p></div>
 
   <h2><?= e(t('about.study_heading')) ?></h2>
   <p><?= e(t('about.study_text')) ?></p>

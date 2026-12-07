@@ -27,10 +27,13 @@ final class Sanitizer
         'noscript', 'template', 'textarea', 'select', 'option', 'button', 'form', 'input',
         'svg', 'math', 'head', 'title', 'meta', 'link', 'base', 'audio', 'video', 'canvas',
     ];
-    /** Allowed attributes per tag: list of allowed URL schemes, or null for plain text. */
+    /**
+     * Allowed attributes per tag: list of allowed URL schemes, or null for plain text.
+     * "local" means a photo from the site's own gallery, an img src like /uploads/<name> (see ImageStore).
+     */
     public const ATTRIBUTES = [
         'a' => ['href' => ['http', 'https', 'mailto']],
-        'img' => ['src' => ['https'], 'alt' => null],
+        'img' => ['src' => ['https', 'local'], 'alt' => null],
     ];
     /** An element without this (valid) attribute is dropped. */
     public const REQUIRED = ['img' => 'src'];
@@ -50,6 +53,7 @@ final class Sanitizer
             'required' => self::REQUIRED,
             'defaults' => self::DEFAULTS,
             'maxDepth' => self::MAX_DEPTH,
+            'localImage' => self::localImagePattern(),
         ];
     }
 
@@ -77,17 +81,26 @@ final class Sanitizer
     public static function cleanUrl(string $value, array $schemes): ?string
     {
         $url = trim((string) preg_replace('/[\x00-\x1F\x7F]+/', '', $value), ' ');
+        if (in_array('local', $schemes, true) && preg_match('/' . self::localImagePattern() . '/D', $url)) {
+            return $url; // a photo from the gallery, on this site
+        }
         if (!preg_match('/^([a-z][a-z0-9+.\-]*):/i', $url, $m)) {
             return null; // relative and scheme-less URLs are not allowed
         }
         $scheme = strtolower($m[1]);
-        if (!in_array($scheme, $schemes, true)) {
+        if ($scheme === 'local' || !in_array($scheme, $schemes, true)) { // "local" is not a real scheme
             return null;
         }
         if (($scheme === 'http' || $scheme === 'https') && !preg_match('#^https?://[^/ ]#i', $url)) {
             return null;
         }
         return $url;
+    }
+
+    /** Regular expression (PHP and JavaScript) for the address of a gallery photo, e.g. /uploads/<32 hex>.jpg */
+    public static function localImagePattern(): string
+    {
+        return '^' . preg_quote(ImageStore::urlPrefix(), '/') . ImageStore::NAME_PATTERN . '$';
     }
 
     private static function children(DOMNode $parent, int $depth): string

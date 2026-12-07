@@ -18,6 +18,28 @@ CREATE TABLE IF NOT EXISTS posts (
   CONSTRAINT chk_posts_status CHECK (status IN ('draft', 'published'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Gallery: one row per uploaded photo. The files are uploads/<file> and uploads/<thumb>.
+-- place is '' when the place is unknown.
+CREATE TABLE IF NOT EXISTS photos (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  file         VARCHAR(64)  NOT NULL,
+  thumb        VARCHAR(64)  NOT NULL,
+  width        INT UNSIGNED NOT NULL,
+  height       INT UNSIGNED NOT NULL,
+  place        VARCHAR(100) NOT NULL DEFAULT '',
+  published_at DATETIME     NOT NULL,
+  created_at   DATETIME     NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_photos_published (published_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Small site settings, for example avatar_photo_id.
+CREATE TABLE IF NOT EXISTS settings (
+  name  VARCHAR(50)  NOT NULL,
+  value VARCHAR(255) NOT NULL,
+  PRIMARY KEY (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS messages (
   id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name       VARCHAR(100) NOT NULL,

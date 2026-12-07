@@ -11,6 +11,23 @@ CREATE TABLE IF NOT EXISTS posts (
 );
 CREATE INDEX IF NOT EXISTS idx_posts_feed ON posts (status, published_at);
 
+CREATE TABLE IF NOT EXISTS photos (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  file         TEXT NOT NULL,
+  thumb        TEXT NOT NULL,
+  width        INTEGER NOT NULL,
+  height       INTEGER NOT NULL,
+  place        TEXT NOT NULL DEFAULT '',
+  published_at TEXT NOT NULL,
+  created_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_photos_published ON photos (published_at);
+
+CREATE TABLE IF NOT EXISTS settings (
+  name  TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS messages (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   name       TEXT NOT NULL,

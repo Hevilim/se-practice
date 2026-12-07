@@ -4,6 +4,9 @@ data/*.sqlite
 data/*.sqlite3
 data/*.db
 *.log
+# Uploaded photos live only on the host (and locally while testing)
+uploads/*
+!uploads/.htaccess
 
 # OS / editor files
 .DS_Store

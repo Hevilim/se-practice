@@ -96,7 +96,10 @@ function send_security_headers(): void
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()');
     // Post images may come from other https sites (FR-08); everything else is same-origin only.
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' https:; script-src 'self'; "
+    // Admin area only: the photo upload asks OpenStreetMap (Nominatim) for the place name of the photo's GPS point.
+    $isAdminArea = str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/');
+    $connect = $isAdminArea ? "connect-src 'self' https://nominatim.openstreetmap.org; " : '';
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' https:; script-src 'self'; " . $connect
         . "style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
     if (is_https()) {
         header('Strict-Transport-Security: max-age=31536000');
@@ -272,7 +275,7 @@ function field_aria(array $errors, string $field, string $hintId = ''): string
 }
 
 /**
- * Layout. $page keys: title, description, active (blog|about|contact|privacy),
+ * Layout. $page keys: title, description, active (blog|gallery|about|contact|privacy),
  * admin (bool), logged_in (bool), noindex (bool), scripts (list of asset file names).
  */
 function page_header(array $page): void
@@ -320,6 +323,57 @@ function render_post(array $post, bool $single): void
         <div class="post-body"><?= $body /* sanitized by Sanitizer::clean; shown as written, in any language */ ?></div>
     </article>
     <?php
+}
+
+/** Place typed in the photo form: one line, no control characters. '' means "unknown". */
+function clean_place(string $value): string
+{
+    return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/\p{Cc}/u', ' ', $value)));
+}
+
+/** "Place: Almaty" or "Place unknown", in the current language. */
+function photo_place(array $photo): string
+{
+    $place = (string) $photo['place'];
+    return $place === '' ? t('photo.place_unknown') : t('photo.place', ['place' => $place]);
+}
+
+/** Alt text of a photo, made from its place and date (both fields of the upload form). */
+function photo_alt(array $photo): string
+{
+    $date = DateFormatter::postLine((string) $photo['published_at']);
+    $place = (string) $photo['place'];
+    return $place === '' ? t('photo.alt', ['date' => $date]) : t('photo.alt_place', ['place' => $place, 'date' => $date]);
+}
+
+/**
+ * Image tag for a photo: the square thumbnail or the full photo. $alt '' is allowed only for
+ * a picture next to text that says the same (for example the avatar next to the name).
+ */
+function photo_img(array $photo, bool $thumb, string $alt, string $class = '', bool $lazy = true): string
+{
+    $file = (string) ($thumb ? $photo['thumb'] : $photo['file']);
+    $w = max(1, (int) $photo['width']);
+    $h = max(1, (int) $photo['height']);
+    if ($thumb) { // the thumbnail is the whole photo made smaller, so it keeps the same shape
+        $scale = min(1, ImageStore::THUMB_SIZE / max($w, $h));
+        $w = max(1, (int) round($w * $scale));
+        $h = max(1, (int) round($h * $scale));
+    }
+    $size = ' width="' . $w . '" height="' . $h . '"';
+    // ?v= changes when the file is written again, so browsers do not keep an old copy.
+    $path = ImageStore::dir() . '/' . $file;
+    $src = ImageStore::url($file) . (is_file($path) ? '?v=' . filemtime($path) : '');
+    return '<img alt="' . e($alt) . '" src="' . e($src) . '"' . $size
+        . ($class !== '' ? ' class="' . e($class) . '"' : '')
+        . ($lazy ? ' loading="lazy"' : '') . ' decoding="async">';
+}
+
+/** The avatar chosen in admin/photos.php, or '' when there is none. Empty alt: the name is right next to it. */
+function avatar_img(string $class): string
+{
+    $photo = (new PhotoRepository(db()))->avatar();
+    return $photo === null ? '' : photo_img($photo, true, '', $class, false);
 }
 
 function handle_exception(Throwable $ex): void

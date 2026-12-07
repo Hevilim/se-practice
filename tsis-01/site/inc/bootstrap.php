@@ -37,6 +37,8 @@ require BLOG_ROOT . '/inc/Csrf.php';
 require BLOG_ROOT . '/inc/Auth.php';
 require BLOG_ROOT . '/inc/PostRepository.php';
 require BLOG_ROOT . '/inc/MessageRepository.php';
+require BLOG_ROOT . '/inc/PhotoRepository.php';
+require BLOG_ROOT . '/inc/ImageStore.php';
 
 error_reporting(E_ALL);
 ini_set('display_errors', config('debug', false) ? '1' : '0');

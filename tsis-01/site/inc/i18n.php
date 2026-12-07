@@ -137,7 +137,8 @@ function lang_switch_url(string $code): string
     $path = '/' . ltrim($path, '/'); // never "//host" (protocol-relative)
     $query = [];
     foreach ($_GET as $name => $value) {
-        if (is_string($name) && is_string($value)) {
+        // "i" is added by InfinityFree's bot check (?i=1); it is not ours, so it is not carried over.
+        if (is_string($name) && is_string($value) && $name !== 'i') {
             $query[$name] = $value;
         }
     }

@@ -41,6 +41,10 @@ ErrorDocument 403 /404.php
   ExpiresByType application/javascript "access plus 1 year"
   ExpiresByType text/javascript "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 1 year"
+  # Gallery photos never change (a new upload gets a new random name).
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
 </IfModule>
 
 <IfModule mod_deflate.c>
