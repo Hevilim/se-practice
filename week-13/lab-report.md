@@ -112,20 +112,22 @@ One row per commit on the branch. The message is the one you wrote, copied.
 | --- | --- | --- |
 | aefe837 | Explain the 120-minute limit for long requests (#20) | #20 |
 | a7394aa | Add the C3 regression test for 121 minutes (#21) | #21 |
+| b97383c | Drop 'or split the booking' from the 121-minute message after review (#20) | #20 |
+| 8bac86f | Test a 300-minute request so the duration is not hard-coded (#21) | #21 |
 
 ### 4.3 The changed files
 
 | File in `app/` | What changed | Issue |
 | --- | --- | --- |
-| src/availability.ts | The too_long text in messageFor. It now says the entered duration (end minus start), the 120-minute limit and what to do. Nothing else changed | #20 |
-| src/contract.test.ts | The SC6 message test expects the new text (#20). A new group "Week 13 regression" has the tests C3 and C2 (#21) | #20, #21 |
+| src/availability.ts | The too_long text in messageFor. It now says the entered duration (end minus start), the 120-minute limit and what to do. After zeinetula's review the words "or split the booking" were removed. Nothing else changed | #20 |
+| src/contract.test.ts | The SC6 message test expects the new text (#20). A new group "Week 13 regression" has the tests C3 (121), C3 with 300 minutes (added after review) and C2 (#21) | #20, #21 |
 
 ### 4.4 The message, before and after
 
 | | Message for 11:30, 121 min |
 | --- | --- |
 | Before (baseline) | A booking can last at most 120 minutes. |
-| After (branch) | 121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split the booking. |
+| After (branch) | 121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less. |
 
 ---
 
@@ -140,7 +142,7 @@ One row per commit on the branch. The message is the one you wrote, copied.
 | --- | --- | --- | --- | --- | --- |
 | C1 | 11:30, 0 min | invalid_time | invalid_time · Enter a valid start time and a whole-number duration from 1 to 120 minutes that ends by 24:00. | invalid_time · Enter a valid start time and a whole-number duration from 1 to 120 minutes that ends by 24:00. | PASS |
 | C2 | 11:30, 120 min | available | available · Room A-101 is available 11:30-13:30. | available · Room A-101 is available 11:30-13:30. | PASS |
-| C3 | 11:30, 121 min | too_long, with the new message | too_long · A booking can last at most 120 minutes. | too_long · 121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split the booking. | PASS |
+| C3 | 11:30, 121 min | too_long, with the new message | too_long · A booking can last at most 120 minutes. | too_long · 121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less. | PASS |
 | C4 | 10:30, 60 min | overlap | overlap · Overlaps the existing booking 10:00-11:00. | overlap · Overlaps the existing booking 10:00-11:00. | PASS |
 | C5 | 11:30, 60 min, blocked = yes | room_blocked | room_blocked · Room A-101 is blocked and cannot be booked. | room_blocked · Room A-101 is blocked and cannot be booked. | PASS |
 | C6 | 13:00, 60 min | available | available · Room A-101 is available 13:00-14:00. | available · Room A-101 is available 13:00-14:00. | PASS |
@@ -152,35 +154,42 @@ The regression test (file and test name):
 
 <!-- e.g. src/request.test.ts, "C3: 121 minutes is too_long and says the limit". Write below this line -->
 
-src/contract.test.ts, "C3: 121 minutes is too_long and says the limit" (and its partner "C2: 120 minutes, the limit, is still available").
+src/contract.test.ts, "C3: 121 minutes is too_long and says the limit", with "C3: the message names the duration that was entered, not a fixed 121" (300 minutes, added after review) and "C2: 120 minutes, the limit, is still available".
 
-The test command and its **real** output on the branch:
+The test command and its **real** output on the branch (8bac86f, after the review changes; run in a clean copy of week-13/app after npm ci):
 
 ```text
-$ cd week-13/app && npm test
+$ npm test
 
 > vite-react-typescript-starter@0.0.0 test
 > vitest run
 
 
- RUN  v3.2.7 /Users/hevilim/Developer/se-practice/week-13/app
+ RUN  v3.2.7 /sessions/rcw-01lgi9syehxxcti3zafwfpwd/w13
 
+ ✓ src/booking.test.ts (39 tests) 28ms
+ ✓ src/contract.test.ts (27 tests) 16ms
+ ✓ src/explain.test.ts (68 tests) 122ms
  ✓ src/availability.test.ts (2 tests) 2ms
- ✓ src/booking.test.ts (39 tests) 16ms
- ✓ src/contract.test.ts (26 tests) 12ms
- ✓ src/explain.test.ts (68 tests) 113ms
 
  Test Files  4 passed (4)
-      Tests  135 passed (135)
-   Start at  19:52:52
-   Duration  525ms (transform 104ms, setup 0ms, collect 177ms, tests 142ms, environment 0ms, prepare 560ms)
+      Tests  136 passed (136)
+   Start at  17:48:22
+   Duration  413ms (transform 145ms, setup 0ms, collect 210ms, tests 168ms, environment 1ms, prepare 355ms)
+```
+
+The same suite with `${decision.end - decision.start}` replaced by a hard-coded `121` (a check that the 300-minute test works, then undone):
+
+```text
+   × Week 13 regression - the 121-minute message (issue #21) > C3: the message names the duration that was entered, not a fixed 121 5ms
+      Tests  1 failed | 135 passed (136)
 ```
 
 ### 5.3 Before and after
 
 <!-- What evidence/before.png and evidence/after.png show. Write below this line -->
 
-Both screenshots show the page with current time 09:00, start 11:30, duration 121 and room blocked no. before.png is the baseline: Unavailable, too_long, "A booking can last at most 120 minutes." after.png is the branch: the same Unavailable and too_long, but the new message that names 121, 120 and what to do. The bookings B1 and B2 on the right are the same in both.
+Both screenshots show the page with current time 09:00, start 11:30, duration 121 and room blocked no. before.png is the baseline: Unavailable, too_long, "A booking can last at most 120 minutes." after.png is the branch after the review (8bac86f): the same Unavailable and too_long, but the new message that names 121, 120 and what to do, without "or split the booking". The bookings B1 and B2 on the right are the same in both.
 
 ---
 
@@ -235,20 +244,20 @@ After:
 
 | | |
 | --- | --- |
-| Reviewer (GitHub username) | zeinetula (requested on PR #22; no review received yet) |
+| Reviewer (GitHub username) | zeinetula |
 
 Copy each comment as written. **Changed:** what you changed in reply, or `no` and why.
 
 | # | The reviewer's comment | My answer | Changed |
 | --- | --- | --- | --- |
-| 1 | — no comment on PR #22 yet | — | — |
-| 2 | — no comment on PR #22 yet | — | — |
+| 1 | availability.ts line 62: Is "or split the booking" intended? A student could book 11:30-13:30 and then 13:30 for 1 minute, and each request passes AC2, so the message suggests a way around the 120-minute limit. "Choose 120 minutes or less" already says what to do. I would remove the last part, or explain in the PR why splitting is allowed. | Agreed: splitting is a way around the 120-minute limit, and "Choose 120 minutes or less" already says what to do. I removed "or split the booking" in b97383c. The message is now "121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less." and the code stays too_long. | yes: b97383c, src/availability.ts and the SC6 expected text in src/contract.test.ts |
+| 2 | contract.test.ts line 92: The regression test only checks 121, so it does not prove that the message shows the entered duration. If I replace `${decision.end - decision.start}` with a hard-coded `121` in `availability.ts`, all 135 tests still pass, but a 300-minute request would say "121 minutes is too long". Could you add a second value, e.g. `check('11:30', '300')`, and expect the message to start with "300 minutes is too long"? | Agreed. I added "C3: the message names the duration that was entered, not a fixed 121" with check('11:30', '300') in 8bac86f. With 121 hard-coded in availability.ts it now fails (1 failed, 135 passed); with end - start all 136 tests pass. | yes: 8bac86f, a new test in src/contract.test.ts |
 
-**Decision:** approve / request changes / reject
+**Decision:** approve
 
 <!-- The reviewer's justification, as written on the PR. Write below this line -->
 
-No review yet. On 11.12.2026 at 22:10 the GitHub API showed 0 reviews and 0 comments on PR #22, so there is no decision to copy here. This is the blocker in 9.3.
+Approve: only the C3 message changes, the reason codes for C1-C6 match the expected ones, and all 135 tests pass. My two comments are not blocking, but please answer both before the merge. Also, this PR targets `week-13`, not the default branch, so "Closes #20 and #21" will not close the issues automatically. Please close them by hand after the merge. This review was prepared and posted with Claude Code (Claude Opus 5.5) at my request.
 
 ### 7.2 The review I gave
 
@@ -258,8 +267,8 @@ No review yet. On 11.12.2026 at 22:10 the GitHub API showed 0 reviews and 0 comm
 
 | # | My comment | The author's answer | Changed |
 | --- | --- | --- | --- |
-| 1 | messages.ts line 34: The duration here is `end - start`, and your Risks section says `messageFor` defaults both to 0. If a future caller reaches `too_long` without them, the student would read "0 minutes is too long". Could you add a test that calls `messageFor` for `too_long` directly, or pass the entered duration explicitly instead of computing it? | (no answer yet) | (no answer yet) |
-| 2 | contract.test.ts line 109: C2 only checks `reasonCode`. Could it also check `isAvailable` is true and the exact message "... is available 11:30-13:30", so the boundary at 120 is pinned the same way C3 is? A case like 23:30 + 121 (expected `invalid_time`, never a negative `too_long`) would also lock in the rule order the message relies on. | (no answer yet) | (no answer yet) |
+| 1 | messages.ts line 34: The duration here is `end - start`, and your Risks section says `messageFor` defaults both to 0. If a future caller reaches `too_long` without them, the student would read "0 minutes is too long". Could you add a test that calls `messageFor` for `too_long` directly, or pass the entered duration explicitly instead of computing it? | Good point. I added a test that calls `messageFor` directly for `too_long` with a start and an end. I kept `end - start`: `checkAvailability` is the only caller today and always passes both, so the student cannot see "0 minutes". The test does not cover a future caller that leaves them out, so that stays in Risks. | yes: a direct messageFor test (414603e); end - start kept |
+| 2 | contract.test.ts line 109: C2 only checks `reasonCode`. Could it also check `isAvailable` is true and the exact message "... is available 11:30-13:30", so the boundary at 120 is pinned the same way C3 is? A case like 23:30 + 121 (expected `invalid_time`, never a negative `too_long`) would also lock in the rule order the message relies on. | Agreed. C2 now also checks `isAvailable` and the exact message with 11:30-13:30. I added 23:30 + 121 as `invalid_time`, and 21:59 + 121, which ends exactly at 24:00, as `too_long`. | yes: 414603e |
 
 **Decision:** approve
 

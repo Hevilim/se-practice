@@ -1,5 +1,5 @@
 diff --git a/week-13/app/src/availability.ts b/week-13/app/src/availability.ts
-index 441a8a9..e2084ad 100644
+index 441a8a9..77dbe12 100644
 --- a/week-13/app/src/availability.ts
 +++ b/week-13/app/src/availability.ts
 @@ -58,7 +58,7 @@ export function messageFor(decision: AvailabilityDecision, roomName: string): st
@@ -7,15 +7,15 @@ index 441a8a9..e2084ad 100644
        return "Choose a start time later than the current time.";
      case "too_long":
 -      return `A booking can last at most ${MAX_DURATION} minutes.`;
-+      return `${decision.end - decision.start} minutes is too long: a booking can last at most ${MAX_DURATION} minutes. Choose ${MAX_DURATION} minutes or less, or split the booking.`;
++      return `${decision.end - decision.start} minutes is too long: a booking can last at most ${MAX_DURATION} minutes. Choose ${MAX_DURATION} minutes or less.`;
      case "room_blocked":
        return `${roomName} is blocked and cannot be booked.`;
      case "overlap": {
 diff --git a/week-13/app/src/contract.test.ts b/week-13/app/src/contract.test.ts
-index e9a2b4c..9b15b9a 100644
+index e9a2b4c..7573ee8 100644
 --- a/week-13/app/src/contract.test.ts
 +++ b/week-13/app/src/contract.test.ts
-@@ -76,6 +76,24 @@ describe('Week 12 contract - the eight cases T1-T8 (README §3.5)', () => {
+@@ -76,6 +76,30 @@ describe('Week 12 contract - the eight cases T1-T8 (README §3.5)', () => {
    });
  });
  
@@ -30,6 +30,12 @@ index e9a2b4c..9b15b9a 100644
 +    expect(message).toMatch(/Choose 120 minutes or less/);
 +  });
 +
++  test('C3: the message names the duration that was entered, not a fixed 121', () => {
++    const d = check('11:30', '300');
++    expect(d.reasonCode).toBe('too_long');
++    expect(messageFor(d, ROOM_NAME)).toMatch(/^300 minutes is too long/);
++  });
++
 +  test('C2: 120 minutes, the limit, is still available', () => {
 +    const d = check('11:30', '120');
 +    expect(d.reasonCode).toBe('available');
@@ -40,13 +46,13 @@ index e9a2b4c..9b15b9a 100644
  describe('Week 12 contract - rule 1 invalid_time (README §3.3)', () => {
    test('a duration that is not a whole number (30.5) is invalid_time', () => {
      expect(check('11:30', '30.5').reasonCode).toBe('invalid_time');
-@@ -161,7 +179,9 @@ describe('Week 12 contract - messages the student sees (SC6)', () => {
+@@ -161,7 +185,9 @@ describe('Week 12 contract - messages the student sees (SC6)', () => {
      expect(messageFor(check('11:30', '60'), ROOM_NAME)).toBe('Room A-101 is available 11:30-12:30.');
      expect(messageFor(check('10:30', '60'), ROOM_NAME)).toBe('Overlaps the existing booking 10:00-11:00.');
      expect(messageFor(check('11:30', '60', 'yes'), ROOM_NAME)).toBe('Room A-101 is blocked and cannot be booked.');
 -    expect(messageFor(check('11:30', '121'), ROOM_NAME)).toBe('A booking can last at most 120 minutes.');
 +    expect(messageFor(check('11:30', '121'), ROOM_NAME)).toBe(
-+      '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split the booking.',
++      '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less.',
 +    );
      expect(messageFor(check('08:00', '30'), ROOM_NAME)).toBe('Choose a start time later than the current time.');
      expect(messageFor(check('11:30', '0'), ROOM_NAME)).toMatch(/from 1 to 120 minutes/);
