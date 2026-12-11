@@ -235,29 +235,31 @@ After:
 
 | | |
 | --- | --- |
-| Reviewer (GitHub username) | |
+| Reviewer (GitHub username) | zeinetula (requested on PR #22; no review received yet) |
 
 Copy each comment as written. **Changed:** what you changed in reply, or `no` and why.
 
 | # | The reviewer's comment | My answer | Changed |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | — no comment on PR #22 yet | — | — |
+| 2 | — no comment on PR #22 yet | — | — |
 
 **Decision:** approve / request changes / reject
 
 <!-- The reviewer's justification, as written on the PR. Write below this line -->
 
+No review yet. On 11.12.2026 at 22:10 the GitHub API showed 0 reviews and 0 comments on PR #22, so there is no decision to copy here. This is the blocker in 9.3.
+
 ### 7.2 The review I gave
 
 | | |
 | --- | --- |
-| The pull request I reviewed (URL) | |
+| The pull request I reviewed (URL) | none yet: zeinetula/se-practice has no week-13 branch or pull request (checked 11.12.2026, 22:10) |
 
 | # | My comment | The author's answer | Changed |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | — | — | — |
+| 2 | — | — | — |
 
 **Decision:** approve / request changes / reject
 
@@ -575,36 +577,40 @@ The agent must not merge, and nobody deploys as part of this task.
 
 | Gate (deck slide 29) | Met | Evidence |
 | --- | --- | --- |
-| Issue is clear and linked to the PR | | |
-| Diff is focused; no secrets or unrelated changes | | |
-| Required tests pass and evidence is visible | | |
-| Reviewer questions are answered | | |
-| Human reviewer approves before merge | | |
+| Issue is clear and linked to the PR | yes | #20 and #21 have current and expected behaviour, acceptance criteria, an assignee and a label, and link each other (3.1, issues.png). PR #22 says "Closes #20 and #21" |
+| Diff is focused; no secrets or unrelated changes | yes | evidence/fix.diff: 2 files in week-13/app/src, one changed line in availability.ts (the too_long message) and the tests in contract.test.ts. No key, no .env, no config change (checker D1 PASS) |
+| Required tests pass and evidence is visible | yes | npm test on the branch: 135 passed (5.2). C1-C7 7/7 PASS, every reason code the same (5.1). before.png and after.png are in the PR description |
+| Reviewer questions are answered | no | There are no reviewer questions to answer: PR #22 has 0 reviews and 0 comments (GitHub API, 11.12.2026 22:10) |
+| Human reviewer approves before merge | no | zeinetula has not approved PR #22. I do not approve my own PR |
 
-**Decision:** MERGED / NO MERGE
+**Decision:** NO MERGE
 
 | | |
 | --- | --- |
-| Merge commit (if merged) | |
-| Blocker and next step (if NO MERGE) | |
+| Merge commit (if merged) | none |
+| Blocker and next step (if NO MERGE) | Blocker: no human review of PR #22 (gates 4 and 5). Next step: zeinetula reviews PR #22; I answer every comment and push any change to fix/duration-feedback; if zeinetula approves and all five gates are yes, I merge PR #22 into week-13, close #20 and #21 and re-run the checker |
 
 `git log --oneline --graph -n 12` on `week-13`, after the decision:
 
 ```text
-(paste here)
+$ git log --oneline --graph -n 12 week-13 --
+* b720b83 week-13: worksheet with the tests, the PR, the AI review and the agent task
+* 4446b54 week-13: issues, before and after screenshots, fix.diff
+* bb5fc1f week-13: baseline with README and .gitignore
+* c526fe2 Initial commit
 ```
 
 ### 9.4 The evidence trace
 
 | | |
 | --- | --- |
-| Issue IDs | |
-| Branch | |
-| Commit IDs | |
-| Pull request | |
-| Reviewer | |
-| Test result | |
-| Final merge status | |
+| Issue IDs | #20 (the message), #21 (the regression test) |
+| Branch | fix/duration-feedback, from week-13 at bb5fc1f |
+| Commit IDs | aefe837 (#20), a7394aa (#21) |
+| Pull request | #22 https://github.com/Hevilim/se-practice/pull/22, week-13 ← fix/duration-feedback, open |
+| Reviewer | zeinetula (requested, no review yet) |
+| Test result | npm test 135 passed on the branch; C1-C7 7/7 PASS, reason codes unchanged |
+| Final merge status | NO MERGE: PR #22 open and not merged, #20 and #21 open |
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -612,7 +618,11 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| A1 | The C3 regression test is on fix/duration-feedback (a7394aa). PR #22 is not merged (NO MERGE, 9.3), so week-13/app does not have it yet |
+| E3 | evidence/pr-review.png needs the review conversation on PR #22, and there is no review yet |
+| L7 | 7.1: zeinetula has not reviewed PR #22, so there are no comments, answers or decision to record |
+| L8 | 7.2: zeinetula has no week-13 pull request yet, so I had nothing to review |
+| L13 | The reflection must be in my own words, without the assistant; I write it myself after the review |
 
 ---
 
