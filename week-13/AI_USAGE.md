@@ -10,7 +10,7 @@ including anything an AI tool produced.
 | Claude Code (claude -p, a separate session) | Claude Opus 5.5 | the simulated AI-agent review (Part 7) | none — a chat, read-only |
 | Claude Code (claude -p, a separate session) | Claude Opus 5.5 | the background-agent task, with the deck's prompt (Part 8) | none — a chat |
 | Claude Code (main session in the terminal) | Claude Opus 5.5 | the rest of the lab up to 9.2: the baseline, the issues text, the PR description, C1-C7 runs, screenshots, fix.diff, the checks in 8.2 and the report text | lab-report.md, evidence/*, README.md and .gitignore in app/ |
-| Claude (claude.ai, with access to my repository folder) | Claude Opus 5.5 | checked the PR and the reviewer's repository on GitHub, filled 7 (status), 9.3-9.5, this file and submission.yml, removed app/node_modules, ran both checkers | lab-report.md, AI_USAGE.md, submission.yml |
+| Claude (claude.ai, with access to my repository folder) | Claude Opus 5.5 | checked the PR and the reviewer's repository on GitHub, drafted and posted my review of zeinetula's PR #22 after my approval, filled 7, 9.3-9.5, this file and submission.yml, removed app/node_modules, ran both checkers | lab-report.md, AI_USAGE.md, submission.yml |
 
 **Every line of the change and the test was read by me before I committed it:** yes / no
 <!-- Name anything you committed without reading. -->
@@ -21,7 +21,7 @@ Nobody has approved PR #22 yet: no review from zeinetula, and I did not approve 
 **My reviewer never pushed, merged or committed a suggestion in my repository:** yes
 
 **The review comments I wrote on my classmate's PR are my own, not an assistant's:** no
-I have not written any yet: zeinetula has no week-13 pull request.
+Claude (claude.ai, Claude Opus 5.5) drafted both comments and the justification on zeinetula's PR #22; I read the draft and told it to post them from my account.
 
 **I classified every AI finding in §8.2 after checking it myself:** yes / no
 

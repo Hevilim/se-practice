@@ -254,16 +254,18 @@ No review yet. On 11.12.2026 at 22:10 the GitHub API showed 0 reviews and 0 comm
 
 | | |
 | --- | --- |
-| The pull request I reviewed (URL) | none yet: zeinetula/se-practice has no week-13 branch or pull request (checked 11.12.2026, 22:10) |
+| The pull request I reviewed (URL) | https://github.com/zeinetula/se-practice/pull/22 |
 
 | # | My comment | The author's answer | Changed |
 | --- | --- | --- | --- |
-| 1 | — | — | — |
-| 2 | — | — | — |
+| 1 | messages.ts line 34: The duration here is `end - start`, and your Risks section says `messageFor` defaults both to 0. If a future caller reaches `too_long` without them, the student would read "0 minutes is too long". Could you add a test that calls `messageFor` for `too_long` directly, or pass the entered duration explicitly instead of computing it? | (no answer yet) | (no answer yet) |
+| 2 | contract.test.ts line 109: C2 only checks `reasonCode`. Could it also check `isAvailable` is true and the exact message "... is available 11:30-13:30", so the boundary at 120 is pinned the same way C3 is? A case like 23:30 + 121 (expected `invalid_time`, never a negative `too_long`) would also lock in the rule order the message relies on. | (no answer yet) | (no answer yet) |
 
-**Decision:** approve / request changes / reject
+**Decision:** approve
 
 <!-- My justification, as I wrote it on the PR. Write below this line -->
+
+The diff is focused: one message line and three tests, every C1-C7 reason code is unchanged, and the 300-minute test shows the duration is not hard-coded. My two comments are improvements, not blockers.
 
 ---
 
@@ -621,7 +623,6 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 | A1 | The C3 regression test is on fix/duration-feedback (a7394aa). PR #22 is not merged (NO MERGE, 9.3), so week-13/app does not have it yet |
 | E3 | evidence/pr-review.png needs the review conversation on PR #22, and there is no review yet |
 | L7 | 7.1: zeinetula has not reviewed PR #22, so there are no comments, answers or decision to record |
-| L8 | 7.2: zeinetula has no week-13 pull request yet, so I had nothing to review |
 | L13 | The reflection must be in my own words, without the assistant; I write it myself after the review |
 
 ---
