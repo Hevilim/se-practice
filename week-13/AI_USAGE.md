@@ -10,13 +10,13 @@ including anything an AI tool produced.
 | Claude Code (claude -p, a separate session) | Claude Opus 5.5 | the simulated AI-agent review (Part 7) | none — a chat, read-only |
 | Claude Code (claude -p, a separate session) | Claude Opus 5.5 | the background-agent task, with the deck's prompt (Part 8) | none — a chat |
 | Claude Code (main session in the terminal) | Claude Opus 5.5 | the rest of the lab up to 9.2: the baseline, the issues text, the PR description, C1-C7 runs, screenshots, fix.diff, the checks in 8.2 and the report text | lab-report.md, evidence/*, README.md and .gitignore in app/ |
-| Claude (claude.ai, with access to my repository folder) | Claude Opus 5.5 | checked the PR and the reviewer's repository on GitHub, drafted and posted my review of zeinetula's PR #22 after my approval, filled 7, 9.3-9.5, this file and submission.yml, removed app/node_modules, ran both checkers | lab-report.md, AI_USAGE.md, submission.yml |
+| Claude (claude.ai, with access to my repository folder) | Claude Opus 5.5 | checked the PR and the reviewer's repository on GitHub, drafted and posted my review of zeinetula's PR #22 after my approval; after zeinetula's review made the two fixes on fix/duration-feedback (b97383c, 8bac86f), retook after.png, posted my two answers, updated the PR description, merged PR #22 and closed #20 and #21 at my request; filled 7, 9.3-9.5, this file and submission.yml, removed app/node_modules, ran both checkers | app/src/availability.ts, app/src/contract.test.ts (b97383c, 8bac86f), evidence/after.png, evidence/pr-review.png, evidence/fix.diff, lab-report.md, AI_USAGE.md, submission.yml |
 
 **Every line of the change and the test was read by me before I committed it:** yes / no
 <!-- Name anything you committed without reading. -->
 
-**My pull request was approved by a classmate, never by me or by a second account of mine:** no
-Nobody has approved PR #22 yet: no review from zeinetula, and I did not approve it myself. It is not merged (NO MERGE).
+**My pull request was approved by a classmate, never by me or by a second account of mine:** yes
+zeinetula approved PR #22 (review 6303525111); I never approved it myself.
 
 **My reviewer never pushed, merged or committed a suggestion in my repository:** yes
 

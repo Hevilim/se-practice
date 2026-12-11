@@ -31,7 +31,7 @@ workflow:
   pull_request: 22    # 6       the number of your fix/duration-feedback -> week-13 PR, as in section 6
   reviewer: zeinetula # your reviewer's GitHub username, as in section 1
   reviewed_pr: https://github.com/zeinetula/se-practice/pull/22 # the URL of the classmate's PR you reviewed, as in 7.2
-  decision: no-merge  # merged | no-merge   from 9.3
+  decision: merged     # merged | no-merge   from 9.3
 
 counts:
   cases_pass: 7       # C-cases with verdict PASS in lab-report.md 5.1
@@ -43,12 +43,12 @@ checker:
   # They must add up to the number of checks it runs (21).
   # Report them as they came out.
   # A FAIL you report and explain in lab-report.md costs you nothing extra. A hidden one costs the criterion.
-  pass: 17
-  fail: 4
+  pass: 20
+  fail: 1
   error: 0
-  commit: b720b83      # the commit you ran the checker at: git rev-parse --short HEAD
+  commit: 9836814      # the commit you ran the checker at: git rev-parse --short HEAD
                        # (normally the commit just before you commit this file — that is fine)
-  known_fails: [A1, E3, L7, L13] # every check ID that is still FAIL or ERROR, explained in lab-report.md 9.5, e.g. [E3]
+  known_fails: [L13] # every check ID that is still FAIL or ERROR, explained in lab-report.md 9.5, e.g. [E3]
 
 review_findings:
   # Three or more facts the workflow taught you. One line each, and each one names what it is
@@ -57,7 +57,7 @@ review_findings:
   # Worth everything: "C2: my first fix used >= 120, so 120 minutes became too_long - the reviewer caught it"
   - "T2 (AI test reviewer): 23:30 + 121 could make end - start negative - unsupported: I ran it and it is invalid_time, a request past 24:00 is rejected before too_long"
   - "T1 (AI test reviewer): every too_long check in contract.test.ts uses 121 only, so a message with 121 hard-coded would pass - confirmed, no second over-limit value is tested"
-  - "Gate 5: PR #22 had no approval from zeinetula, so NO MERGE, and A1 stays FAIL because the C3 test lives only on fix/duration-feedback"
+  - "zeinetula's comment on availability.ts:62: 'or split the booking' let a student get around the 120-minute limit with two requests - removed in b97383c before the merge"
 
 honesty:
   not_self_approved: yes        # yes | no   approved by a classmate, never by you or a second account
