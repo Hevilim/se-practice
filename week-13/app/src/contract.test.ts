@@ -87,6 +87,12 @@ describe('Week 13 regression - the 121-minute message (issue #21)', () => {
     expect(message).toMatch(/Choose 120 minutes or less/);
   });
 
+  test('C3: the message names the duration that was entered, not a fixed 121', () => {
+    const d = check('11:30', '300');
+    expect(d.reasonCode).toBe('too_long');
+    expect(messageFor(d, ROOM_NAME)).toMatch(/^300 minutes is too long/);
+  });
+
   test('C2: 120 minutes, the limit, is still available', () => {
     const d = check('11:30', '120');
     expect(d.reasonCode).toBe('available');
